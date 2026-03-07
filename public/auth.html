@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SIAODQQ | Вход в систему</title>
+    <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Inter:wght@300;400;600;700;900&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <link rel="stylesheet" href="common-styles.css">
+    <style>
+        body { overflow-y: scroll; min-height: 100vh; }
+        .bg-glow { position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; }
+        .blob { position: absolute; width: 600px; height: 600px; background: radial-gradient(circle, rgba(139, 92, 246, 0.12) 0%, transparent 70%); border-radius: 50%; filter: blur(80px); transition: transform 0.8s cubic-bezier(0.2, 0, 0.2, 1); }
+        .input-block { width: 100%; background: rgba(255, 255, 255, 0.02); border: 1px solid var(--border); border-radius: 12px; padding: 12px 16px; transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); }
+        .input-block:focus-within { border-color: #fff; background: rgba(255, 255, 255, 0.05); box-shadow: 0 0 0 1px #fff; }
+        .input-block input, .input-block textarea { background: transparent !important; border: none !important; width: 100%; outline: none !important; color: #fff; font-size: 14px; padding: 0; margin: 0; font-family: 'Inter', sans-serif; }
+        .input-block input::placeholder, .input-block textarea::placeholder { color: rgba(255, 255, 255, 0.2); }
+        .auth-label { display: block; font-size: 10px; font-weight: 900; text-transform: uppercase; letter-spacing: 0.1em; color: rgba(255, 255, 255, 0.3); margin-bottom: 6px; margin-left: 4px; }
+        .btn-primary { background: #fff; color: #000; padding: 14px; border-radius: 12px; font-weight: 900; text-transform: uppercase; font-size: 11px; letter-spacing: 0.1em; width: 100%; transition: all 0.3s; border: none; cursor: pointer; font-family: 'Inter', sans-serif; }
+        .btn-primary:hover { background: var(--accent); color: #fff; box-shadow: 0 10px 20px rgba(139, 92, 246, 0.3); }
+        .info-section { border-top: 1px solid var(--border); margin-top: 100px; padding-top: 60px; }
+        .feature-card { padding: 30px; height: 100%; }
+        input:-webkit-autofill, input:-webkit-autofill:focus { -webkit-text-fill-color: #fff !important; -webkit-box-shadow: 0 0 0px 1000px #0a0a0a inset !important; transition: background-color 5000s ease-in-out 0s; }
+        #auth-error { background: rgba(239, 68, 68, 0.1); border: 1px solid rgba(239, 68, 68, 0.3); color: #ef4444; padding: 10px 16px; border-radius: 12px; font-size: 12px; font-weight: 700; display: none; margin-bottom: 12px; }
+        input[type="checkbox"] { width: 14px; height: 14px; accent-color: var(--accent); cursor: pointer; }
+    </style>
+</head>
+<body>
+
+    <header class="header-float">
+        <div class="header-float-inner">
+            <a href="index.html" class="header-logo huge-text text-lg">SIAODQQ</a>
+            <div class="header-nav-pills" id="nav-links"></div>
+            <div class="header-actions" id="nav-actions"></div>
+        </div>
+    </header>
+
+    <div class="bg-glow">
+        <div class="blob" id="blob-1" style="top: -10%; left: -10%;"></div>
+        <div class="blob" id="blob-2" style="bottom: -10%; right: -10%; background: radial-gradient(circle, rgba(59, 130, 246, 0.08) 0%, transparent 70%);"></div>
+    </div>
+
+    <main class="max-w-[1400px] mx-auto pt-32 pb-20 px-10 relative z-10">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
+            <div class="lg:col-span-7 flex flex-col gap-8 lg:sticky lg:top-32">
+                <div class="reveal">
+                    <h1 class="huge-text text-7xl leading-[0.85] mb-6">Будущее<br><span class="text-transparent" style="-webkit-text-stroke: 1px white;">начинается здесь</span></h1>
+                    <p class="text-lg opacity-40 max-w-lg leading-relaxed font-light italic">SIAODQQ — это не просто социальная сеть. Это экосистема для тех, кто ценит эстетику, приватность и передовые технологии.</p>
+                </div>
+                <div class="grid grid-cols-2 gap-4 reveal">
+                    <div class="glass p-6">
+                        <h3 class="huge-text text-3xl mb-1">99.9%</h3>
+                        <p class="text-[10px] uppercase font-black opacity-30 tracking-widest">Uptime</p>
+                    </div>
+                    <div class="glass p-6 border-purple-500/20 bg-purple-500/5">
+                        <h3 class="huge-text text-3xl mb-1">E2E</h3>
+                        <p class="text-[10px] uppercase font-black opacity-30 tracking-widest">Шифрование</p>
+                    </div>
+                    <div class="glass p-8 col-span-2">
+                        <p class="text-[10px] uppercase font-black opacity-30 tracking-widest mb-6">Присоединились недавно</p>
+                        <div class="flex items-center gap-4">
+                            <div class="flex -space-x-3">
+                                <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=1" class="w-10 h-10 rounded-full border-2 border-black bg-neutral-800">
+                                <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=2" class="w-10 h-10 rounded-full border-2 border-black bg-neutral-800">
+                                <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=3" class="w-10 h-10 rounded-full border-2 border-black bg-neutral-800">
+                            </div>
+                            <p class="text-xs opacity-50 font-medium">+ более 1,200 за сегодня</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="lg:col-span-5 flex justify-center lg:justify-end">
+                <div class="glass p-10 w-full max-w-[460px] reveal" id="auth-card">
+                    <div class="mb-10">
+                        <h2 class="huge-text text-4xl mb-2" id="form-title">Войти</h2>
+                        <p class="text-[10px] uppercase font-black tracking-widest opacity-20" id="form-subtitle">Контроль доступа SIAODQQ</p>
+                    </div>
+                    <div id="auth-error"></div>
+                    <form class="space-y-4" id="form" onsubmit="return false;">
+                        <div id="reg-fields" class="hidden space-y-4">
+                            <div>
+                                <label class="auth-label">Ваше имя</label>
+                                <div class="input-block"><input type="text" id="inp-name" placeholder="Александр"></div>
+                            </div>
+                            <div>
+                                <label class="auth-label">Никнейм</label>
+                                <div class="input-block"><input type="text" id="inp-username" placeholder="@siaodqq_hero"></div>
+                            </div>
+                        </div>
+                        <div>
+                            <label class="auth-label">Email</label>
+                            <div class="input-block"><input type="email" id="inp-email" placeholder="mail@example.com"></div>
+                        </div>
+                        <div>
+                            <label class="auth-label">Пароль</label>
+                            <div class="input-block"><input type="password" id="inp-password" placeholder="••••••••••••"></div>
+                        </div>
+                        <div class="flex justify-between items-center py-2">
+                            <label class="flex items-center gap-2 text-[10px] uppercase font-bold opacity-30 cursor-pointer hover:opacity-100 transition">
+                                <input type="checkbox"> Запомнить
+                            </label>
+                            <a href="#" class="text-[10px] uppercase font-bold opacity-30 hover:opacity-100 transition" style="text-decoration:none; color:#fff;">Забыли пароль?</a>
+                        </div>
+                        <button type="button" class="btn-primary" id="auth-submit" onclick="submitAuth()">Продолжить</button>
+                    </form>
+                    <div class="mt-10 text-center border-t border-white/5 pt-6">
+                        <span class="text-[11px] font-bold opacity-30 uppercase tracking-widest" id="toggle-text">Нет аккаунта?</span>
+                        <button onclick="toggleAuth()" class="text-[11px] font-black uppercase tracking-widest text-white hover:text-purple-400 transition ml-2" style="background:none;border:none;cursor:pointer;" id="toggle-btn">Создать</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="info-section">
+            <h2 class="huge-text text-5xl mb-12 text-center">Почему мы?</h2>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <div class="glass feature-card">
+                    <div class="w-12 h-12 bg-white/5 rounded-2xl flex items-center justify-center mb-6 text-purple-500 font-black">01</div>
+                    <h4 class="huge-text text-xl mb-4">Приватность</h4>
+                    <p class="text-sm opacity-40 leading-relaxed">Ваши данные принадлежат только вам.</p>
+                </div>
+                <div class="glass feature-card">
+                    <div class="w-12 h-12 bg-white/5 rounded-2xl flex items-center justify-center mb-6 text-purple-500 font-black">02</div>
+                    <h4 class="huge-text text-xl mb-4">Дизайн</h4>
+                    <p class="text-sm opacity-40 leading-relaxed">Уникальный интерфейс нового поколения.</p>
+                </div>
+                <div class="glass feature-card">
+                    <div class="w-12 h-12 bg-white/5 rounded-2xl flex items-center justify-center mb-6 text-purple-500 font-black">03</div>
+                    <h4 class="huge-text text-xl mb-4">Скорость</h4>
+                    <p class="text-sm opacity-40 leading-relaxed">Мгновенный отклик системы.</p>
+                </div>
+            </div>
+        </div>
+
+        <footer class="mt-40 pt-10 border-t border-white/5 flex flex-col md:flex-row justify-between items-center gap-6">
+            <div class="huge-text text-xl opacity-20">SIAODQQ // 2024</div>
+            <div class="flex gap-8 text-[10px] font-black uppercase tracking-[0.2em] opacity-30">
+                <a href="#" style="color:#fff;text-decoration:none;">Условия</a>
+                <a href="#" style="color:#fff;text-decoration:none;">Конфиденциальность</a>
+                <a href="#" style="color:#fff;text-decoration:none;">Поддержка</a>
+            </div>
+        </footer>
+    </main>
+
+    <script src="common.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const token = localStorage.getItem('siaodqq_token');
+            if (token && token !== "undefined" && token !== "null") {
+                location.href = 'index.html';
+                return;
+            }
+        });
+
+        const blob1 = document.getElementById('blob-1');
+        const blob2 = document.getElementById('blob-2');
+        window.addEventListener('mousemove', (e) => {
+            const x = (e.clientX / window.innerWidth - 0.5) * 80;
+            const y = (e.clientY / window.innerHeight - 0.5) * 80;
+            gsap.to(blob1, { x: x, y: y, duration: 2, ease: "power2.out" });
+            gsap.to(blob2, { x: -x, y: -y, duration: 2, ease: "power2.out" });
+        });
+
+        gsap.to(".reveal", { opacity: 1, y: 0, duration: 1, stagger: 0.2, ease: "power3.out" });
+
+        let isLogin = true;
+        function toggleAuth() {
+            const tl = gsap.timeline();
+            tl.to("#form, #form-title, #form-subtitle", {
+                opacity: 0, y: 10, duration: 0.3,
+                onComplete: () => {
+                    isLogin = !isLogin;
+                    document.getElementById('form-title').innerText = isLogin ? "Войти" : "Регистрация";
+                    document.getElementById('form-subtitle').innerText = isLogin ? "Контроль доступа SIAODQQ" : "Станьте частью будущего";
+                    document.getElementById('toggle-text').innerText = isLogin ? "Нет аккаунта?" : "Уже в системе?";
+                    document.getElementById('toggle-btn').innerText = isLogin ? "Создать" : "Войти";
+                    document.getElementById('reg-fields').classList.toggle('hidden', isLogin);
+                    hideError();
+                }
+            });
+            tl.to("#form, #form-title, #form-subtitle", { opacity: 1, y: 0, duration: 0.4 });
+        }
+
+        function showError(msg) { const el = document.getElementById('auth-error'); el.textContent = msg; el.style.display = 'block'; }
+        function hideError() { document.getElementById('auth-error').style.display = 'none'; }
+
+        async function submitAuth() {
+            hideError();
+            const email = document.getElementById('inp-email').value.trim();
+            const password = document.getElementById('inp-password').value;
+            if (!email || !password) return showError('Заполните все поля');
+
+            if (isLogin) {
+                try {
+                    const res = await fetch('/api/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email, password }) });
+                    const data = await res.json();
+                    if (!res.ok) return showError(data.error);
+                    setAuth(data.token, data.user);
+                    location.href = 'index.html';
+                } catch(e) { showError('Ошибка сервера'); }
+            } else {
+                const name = document.getElementById('inp-name').value.trim();
+                const username = document.getElementById('inp-username').value.trim();
+                if (!name || !username) return showError('Заполните все поля');
+                try {
+                    const res = await fetch('/api/register', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name, username, email, password }) });
+                    const data = await res.json();
+                    if (!res.ok) return showError(data.error);
+                    setAuth(data.token, data.user);
+                    location.href = 'index.html';
+                } catch(e) { showError('Ошибка сервера'); }
+            }
+        }
+    </script>
+</body>
+</html>

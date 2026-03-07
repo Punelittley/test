@@ -1,0 +1,788 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SIAODQQ | Neural Messages</title>
+    <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="common-styles.css">
+    <style>
+        body { overflow-y: scroll; }
+        .chat-sidebar { background: #000; border-right: 1px solid var(--border); width: 340px; display: flex; flex-direction: column; flex-shrink: 0; }
+        .chat-card { padding: 14px 20px; cursor: pointer; display: flex; align-items: center; gap: 14px; transition: all 0.3s ease; position: relative; border-radius: 24px; margin: 4px 10px; }
+        .chat-card:hover { background: rgba(255, 255, 255, 0.03); }
+        .chat-card.active { background: rgba(139, 92, 246, 0.08); border: 1px solid rgba(139, 92, 246, 0.1); }
+        .avatar-img { width: 56px; height: 56px; border-radius: 50%; object-fit: cover; border: 2px solid transparent; }
+        .online-dot { position: absolute; bottom: 2px; right: 2px; width: 12px; height: 12px; background: #10b981; border: 3px solid #000; border-radius: 50%; }
+        .main-chat { flex: 1; background: #050505; display: flex; flex-direction: column; position: relative; min-width: 0; }
+        .chat-top-bar { padding: 16px 30px; border-bottom: 1px solid var(--border); background: rgba(3,3,3,0.5); display: flex; justify-content: space-between; align-items: center; }
+        .message-flow { flex: 1; overflow-y: auto; padding: 30px; display: flex; flex-direction: column; gap: 12px; }
+        .msg-bubble { padding: 12px 18px; border-radius: 20px; font-size: 14.5px; line-height: 1.5; max-width: 65%; word-break: break-word; }
+        .msg-in { background: rgba(255,255,255,0.05); align-self: flex-start; border-bottom-left-radius: 4px; border: 1px solid var(--border); }
+        .msg-out { background: var(--accent); color: #fff; align-self: flex-end; border-bottom-right-radius: 4px; box-shadow: 0 10px 25px var(--accent-glow); }
+        .msg-sender { font-size: 10px; font-weight: 800; color: var(--accent); margin-bottom: 4px; text-transform: uppercase; }
+        .call-btn { background: rgba(255,255,255,0.03); border: 1px solid var(--border); padding: 8px 16px; border-radius: 100px; font-size: 10px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.1em; transition: 0.3s; color: #fff; cursor: pointer; }
+        .call-btn:hover { background: #fff; color: #000; border-color: #fff; }
+        .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.85); backdrop-filter: blur(20px); z-index: 200; display: none; align-items: center; justify-content: center; }
+        .modal-content { background: #0a0a0a; border: 1px solid var(--border); width: 100%; max-width: 500px; border-radius: 40px; padding: 40px; box-shadow: 0 0 50px rgba(0,0,0,1); }
+        .call-avatar-wrap { width: 160px; height: 160px; border-radius: 50%; padding: 5px; background: linear-gradient(45deg, var(--accent), #3b82f6); margin-bottom: 30px; position: relative; }
+        .pulse-glow { position: absolute; inset: 0; border-radius: 50%; background: var(--accent); opacity: 0.3; animation: pulse 2s infinite; }
+        @keyframes pulse { 0% { transform: scale(1); opacity: 0.4; } 100% { transform: scale(1.6); opacity: 0; } }
+        .input-area { margin: 20px 30px; background: rgba(255,255,255,0.03); border: 1px solid var(--border); border-radius: 100px; padding: 8px 10px 8px 25px; display: flex; align-items: center; }
+        .input-field-msg { background: transparent; flex: 1; color: #fff; font-size: 14px; border: none; outline: none; font-family: 'Inter', sans-serif; }
+        .btn-circle { width: 60px; height: 60px; border-radius: 50%; display: flex; align-items: center; justify-content: center; transition: 0.3s; border: none; cursor: pointer; color: #fff; }
+        .label-text { font-size: 9px; font-weight: 900; text-transform: uppercase; letter-spacing: 0.2em; color: var(--accent); margin-bottom: 8px; display: block; }
+        .input-field-modal { width: 100%; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); border-radius: 18px; padding: 16px; color: #fff; font-size: 14px; transition: 0.3s; font-family: 'Inter', sans-serif; outline: none; }
+        .input-field-modal:focus { border-color: var(--accent); background: rgba(139, 92, 246, 0.05); }
+        .member-chip { display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 100px; background: rgba(139,92,246,0.1); border: 1px solid rgba(139,92,246,0.2); font-size: 11px; font-weight: 700; cursor: pointer; transition: 0.2s; }
+        .member-chip:hover { background: rgba(239,68,68,0.1); border-color: rgba(239,68,68,0.3); }
+        .member-chip.selected { background: var(--accent); color: #fff; }
+        .empty-chat { display: flex; flex-direction: column; align-items: center; justify-content: center; flex: 1; opacity: 0.2; }
+
+        /* Incoming call notification banner */
+        .incoming-call-banner {
+            position: fixed; top: 80px; left: 50%; transform: translateX(-50%); z-index: 300;
+            background: linear-gradient(135deg, rgba(16,185,129,0.95), rgba(59,130,246,0.95));
+            backdrop-filter: blur(30px);
+            border-radius: 28px; padding: 20px 32px;
+            display: none; align-items: center; gap: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.5), 0 0 40px rgba(16,185,129,0.3);
+            animation: slideDown 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+            max-width: 500px; width: 90%;
+        }
+        @keyframes slideDown { from { transform: translateX(-50%) translateY(-100px); opacity: 0; } to { transform: translateX(-50%) translateY(0); opacity: 1; } }
+        .incoming-call-banner .caller-info { flex: 1; }
+        .incoming-call-banner .caller-name { font-weight: 900; font-size: 16px; color: #fff; }
+        .incoming-call-banner .caller-type { font-size: 10px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.15em; color: rgba(255,255,255,0.7); }
+        .incoming-call-banner .call-actions { display: flex; gap: 12px; }
+        .incoming-call-banner .call-actions button { width: 50px; height: 50px; border-radius: 50%; border: none; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: 0.3s; }
+        .incoming-call-banner .call-actions button:hover { transform: scale(1.1); }
+        .btn-accept-call { background: #10b981; color: #fff; box-shadow: 0 4px 20px rgba(16,185,129,0.4); }
+        .btn-reject-call { background: #ef4444; color: #fff; box-shadow: 0 4px 20px rgba(239,68,68,0.4); }
+
+        /* Ringtone animation */
+        .ring-pulse { animation: ringPulse 1s ease infinite; }
+        @keyframes ringPulse { 0%,100% { transform: rotate(0); } 25% { transform: rotate(15deg); } 75% { transform: rotate(-15deg); } }
+
+        /* Full-screen call UI */
+        .call-fullscreen {
+            position: fixed; inset: 0; z-index: 250; background: #000;
+            display: none; flex-direction: column; align-items: center; justify-content: center;
+        }
+        .call-fullscreen.active { display: flex; }
+        .call-fullscreen .remote-video-wrap {
+            position: absolute; inset: 0; z-index: 1;
+        }
+        .call-fullscreen .remote-video-wrap video {
+            width: 100%; height: 100%; object-fit: cover;
+        }
+        .call-fullscreen .local-video-pip {
+            position: absolute; bottom: 120px; right: 30px; z-index: 10;
+            width: 180px; height: 135px; border-radius: 20px; overflow: hidden;
+            border: 2px solid rgba(255,255,255,0.2); box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+        }
+        .call-fullscreen .local-video-pip video {
+            width: 100%; height: 100%; object-fit: cover; transform: scaleX(-1);
+        }
+        .call-fullscreen .call-info-overlay {
+            position: relative; z-index: 5; text-align: center;
+        }
+        .call-fullscreen .call-controls {
+            position: absolute; bottom: 40px; left: 50%; transform: translateX(-50%); z-index: 10;
+            display: flex; gap: 16px; background: rgba(0,0,0,0.6); backdrop-filter: blur(20px);
+            padding: 16px 28px; border-radius: 100px; border: 1px solid rgba(255,255,255,0.1);
+        }
+        .call-fullscreen .call-controls .ctrl-btn {
+            width: 56px; height: 56px; border-radius: 50%; border: none; cursor: pointer;
+            display: flex; align-items: center; justify-content: center; transition: 0.3s; color: #fff;
+            background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.15);
+        }
+        .call-fullscreen .call-controls .ctrl-btn:hover { background: rgba(255,255,255,0.2); transform: scale(1.05); }
+        .call-fullscreen .call-controls .ctrl-btn.active { background: var(--accent); border-color: var(--accent); }
+        .call-fullscreen .call-controls .ctrl-btn.end-call { background: #ef4444; border-color: #ef4444; box-shadow: 0 0 30px rgba(239,68,68,0.4); }
+
+        .screen-share-overlay {
+            position: absolute; top: 80px; left: 50%; transform: translateX(-50%); z-index: 15;
+            border-radius: 20px; overflow: hidden; border: 2px solid rgba(255,255,255,0.1);
+            box-shadow: 0 20px 60px rgba(0,0,0,0.5); max-width: 80%; max-height: 60%;
+        }
+    </style>
+</head>
+<body class="h-screen">
+
+    <header class="header-float">
+        <div class="header-float-inner">
+            <a href="index.html" class="header-logo huge-text text-lg">SIAODQQ</a>
+            <div class="header-nav-pills" id="nav-links"></div>
+            <div class="header-actions" id="nav-actions"></div>
+        </div>
+    </header>
+
+    <!-- Incoming call banner notification -->
+    <div id="incomingCallBanner" class="incoming-call-banner">
+        <div style="position:relative; width:56px; height:56px; flex-shrink:0;">
+            <div class="pulse-glow" style="position:absolute;inset:-4px;border-radius:50%;"></div>
+            <img id="bannerCallerAvatar" src="" class="w-14 h-14 rounded-full border-2 border-white/30 relative" style="z-index:2; width:56px; height:56px; object-fit:cover; border-radius:50%;">
+        </div>
+        <div class="caller-info">
+            <p class="caller-name" id="bannerCallerName">—</p>
+            <p class="caller-type" id="bannerCallType">Входящий звонок...</p>
+        </div>
+        <div class="call-actions">
+            <button class="btn-reject-call" onclick="rejectIncomingCall()" title="Отклонить">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-width="3" d="M6 18L18 6M6 6l12 12"></path></svg>
+            </button>
+            <button class="btn-accept-call ring-pulse" onclick="acceptIncomingCall()" title="Принять">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-width="2" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"></path></svg>
+            </button>
+        </div>
+    </div>
+
+    <main class="flex rounded-[40px] overflow-hidden border border-white/5 bg-black/20 backdrop-blur-md" style="height: calc(100vh - 80px); margin-top: 64px; margin-left: 100px; margin-right: 16px; margin-bottom: 16px;">
+
+        <aside class="chat-sidebar">
+            <div class="p-6">
+                <div class="flex justify-between items-center mb-6">
+                    <h2 class="huge-text text-2xl">NEURAL<br><span class="text-transparent" style="-webkit-text-stroke: 1px white;">NODES</span></h2>
+                    <button onclick="openCreateChat()" class="w-10 h-10 rounded-xl bg-white/5 border border-white/10 flex items-center justify-center hover:bg-purple-500 transition group">
+                        <svg class="w-5 h-5 group-hover:scale-110 transition" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-width="2" d="M12 4v16m8-8H4"></path></svg>
+                    </button>
+                </div>
+                <input type="text" placeholder="Поиск..." class="w-full bg-white/5 border border-white/5 rounded-2xl py-3 px-5 text-sm text-white" style="outline:none;" id="chatSearch" oninput="filterChats()">
+            </div>
+            <div class="overflow-y-auto flex-1" id="chatList">
+                <div class="p-6 text-center">
+                    <p class="text-xs opacity-30">Загрузка бесед...</p>
+                </div>
+            </div>
+        </aside>
+
+        <section class="main-chat" id="mainChatArea">
+            <div class="empty-chat" id="emptyChatState">
+                <svg class="w-16 h-16 mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-width="1" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z"></path></svg>
+                <p class="huge-text text-xl">Выберите беседу</p>
+                <p class="text-xs mt-2">или создайте новую</p>
+            </div>
+
+            <header class="chat-top-bar" id="chatTopBar" style="display:none;">
+                <div class="flex items-center gap-4">
+                    <h3 class="font-bold" id="chatTitle">—</h3>
+                </div>
+                <div class="flex gap-3">
+                    <button onclick="startCall('audio')" class="call-btn">🎙 Звонок</button>
+                    <button onclick="startCall('video')" class="call-btn">📹 Видео</button>
+                </div>
+            </header>
+
+            <div class="message-flow" id="chatFlow" style="display:none;"></div>
+
+            <div class="input-area" id="inputArea" style="display:none;">
+                <input type="text" id="msgInput" placeholder="Напишите сообщение..." class="input-field-msg px-4" onkeydown="if(event.key==='Enter')sendMessage()">
+                <button class="bg-purple-500 px-8 py-3 rounded-full font-black text-[10px] uppercase shadow-lg border-none text-white cursor-pointer" onclick="sendMessage()">Broadcast</button>
+            </div>
+        </section>
+    </main>
+
+    <!-- Модал создания чата -->
+    <div id="createChatModal" class="modal-overlay">
+        <div class="modal-content" style="max-width:600px;">
+            <div class="flex justify-between items-start mb-8">
+                <h2 class="huge-text text-3xl">Новая<br>Беседа</h2>
+                <button onclick="toggleModal('createChatModal', false)" class="opacity-20 hover:opacity-100 transition" style="background:none;border:none;color:#fff;cursor:pointer;">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+                </button>
+            </div>
+            <div class="space-y-6">
+                <div>
+                    <label class="label-text">Название беседы (для группы)</label>
+                    <input type="text" id="chatNameInput" placeholder="Название группы..." class="input-field-modal">
+                </div>
+                <div>
+                    <label class="label-text">Участники</label>
+                    <div class="flex flex-wrap gap-2 mb-3" id="membersList">
+                        <p class="text-xs opacity-30">Загрузка...</p>
+                    </div>
+                </div>
+                <div class="flex gap-4 pt-4">
+                    <button onclick="toggleModal('createChatModal', false)" class="flex-1 py-4 text-[10px] font-black uppercase tracking-widest opacity-30 hover:opacity-100 transition" style="background:none;border:none;color:#fff;cursor:pointer;">Отмена</button>
+                    <button onclick="createConversation()" class="flex-1 py-4 bg-white text-black rounded-2xl font-black uppercase text-[10px] tracking-widest hover:bg-purple-500 hover:text-white transition-all border-none cursor-pointer">Создать</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Full-screen call UI -->
+    <div id="callFullscreen" class="call-fullscreen">
+        <div class="remote-video-wrap" id="remoteVideoWrap" style="display:none;">
+            <video id="remoteVideo" autoplay playsinline></video>
+        </div>
+        <div class="local-video-pip" id="localVideoPip" style="display:none;">
+            <video id="localVideo" autoplay muted playsinline></video>
+        </div>
+        <div class="screen-share-overlay" id="screenShareOverlay" style="display:none;">
+            <video id="screenVideo" autoplay playsinline style="max-width:100%; max-height:100%;"></video>
+        </div>
+        <div class="call-info-overlay" id="callInfoOverlay">
+            <div class="call-avatar-wrap mx-auto" style="margin-bottom:20px;">
+                <div class="pulse-glow"></div>
+                <img id="callAvatar" src="" class="w-full h-full rounded-full border-4 border-black relative z-10" style="width:100%;height:100%;object-fit:cover;border-radius:50%;">
+            </div>
+            <h2 id="callName" class="huge-text text-4xl mb-2" style="color:#fff;">—</h2>
+            <p id="callStatus" class="text-purple-400 font-bold uppercase tracking-[0.3em] mb-2">Neural Syncing...</p>
+            <p id="callTimer" class="text-2xl font-bold opacity-50" style="color:#fff;">00:00</p>
+        </div>
+        <div class="call-controls">
+            <button id="muteBtnCall" class="ctrl-btn" onclick="toggleMute()" title="Микрофон">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-width="2" d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 01-3-3V5a3 3 0 116 0v6a3 3 0 01-3 3z"></path></svg>
+            </button>
+            <button id="videoBtnCall" class="ctrl-btn" onclick="toggleVideo()" title="Камера">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-width="2" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z"></path></svg>
+            </button>
+            <button id="screenShareBtn" class="ctrl-btn" onclick="toggleScreenShare()" title="Демонстрация экрана">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-width="2" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></path></svg>
+            </button>
+            <button onclick="endCall()" class="ctrl-btn end-call" title="Завершить">
+                <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-width="3" d="M16 8l-8 8m0-8l8 8"></path></svg>
+            </button>
+        </div>
+    </div>
+
+    <script src="https://cdn.socket.io/4.7.4/socket.io.min.js"></script>
+    <script src="common.js"></script>
+    <script>
+        let socket = null;
+        let conversations = [];
+        let activeConvId = null;
+        let allUsersForChat = [];
+        let selectedMemberIds = new Set();
+        let peerConnection = null;
+        let localStream = null;
+        let screenStream = null;
+        let callTimerInterval = null;
+        let callSeconds = 0;
+        let isMuted = false;
+        let isVideoOn = false;
+        let isScreenSharing = false;
+        let currentCallType = 'audio';
+        let currentCallTargetId = null;
+        let incomingCallData = null;
+        let socketReady = false;
+        let pendingStartChat = null;
+        let ringtoneAudio = null;
+
+        // Create ringtone
+        function createRingtone() {
+            try {
+                const ctx = new (window.AudioContext || window.webkitAudioContext)();
+                const osc = ctx.createOscillator();
+                const gain = ctx.createGain();
+                osc.connect(gain);
+                gain.connect(ctx.destination);
+                osc.frequency.value = 440;
+                osc.type = 'sine';
+                gain.gain.value = 0.15;
+                // Ring pattern
+                let t = ctx.currentTime;
+                for (let i = 0; i < 20; i++) {
+                    gain.gain.setValueAtTime(0.15, t);
+                    gain.gain.setValueAtTime(0, t + 0.4);
+                    t += 0.8;
+                    gain.gain.setValueAtTime(0.18, t);
+                    gain.gain.setValueAtTime(0, t + 0.4);
+                    t += 1.2;
+                }
+                osc.start();
+                osc.stop(t);
+                return { ctx, osc, gain };
+            } catch(e) { return null; }
+        }
+
+        function stopRingtone() {
+            if (ringtoneAudio) {
+                try { ringtoneAudio.osc.stop(); ringtoneAudio.ctx.close(); } catch(e) {}
+                ringtoneAudio = null;
+            }
+        }
+
+        function initSocket() {
+            try {
+                socket = io();
+                socket.on('connect', () => {
+                    const token = getToken();
+                    if (token) socket.emit('auth', token);
+                });
+                socket.on('auth_ok', (user) => {
+                    console.log('Socket authenticated');
+                    socketReady = true;
+                    loadConversations().then(() => {
+                        if (pendingStartChat) {
+                            handleStartChat(pendingStartChat);
+                            pendingStartChat = null;
+                        }
+                    });
+                });
+                socket.on('new_message', (msg) => {
+                    const me = getUser();
+                    if (msg.sender_id === me?.id && msg.conversation_id === activeConvId) return;
+                    if (msg.conversation_id === activeConvId) appendMessage(msg);
+                    loadConversations();
+                });
+                socket.on('incoming_call', (data) => {
+                    incomingCallData = data;
+                    // Show banner notification
+                    const banner = document.getElementById('incomingCallBanner');
+                    document.getElementById('bannerCallerName').textContent = data.callerName || 'Неизвестный';
+                    document.getElementById('bannerCallType').textContent = data.callType === 'video' ? '📹 Входящий видеозвонок' : '🎙 Входящий аудиозвонок';
+                    document.getElementById('bannerCallerAvatar').src = `https://api.dicebear.com/7.x/avataaars/svg?seed=${data.callerName}`;
+                    banner.style.display = 'flex';
+                    // Play ringtone
+                    ringtoneAudio = createRingtone();
+                    // Browser notification
+                    if ('Notification' in window && Notification.permission === 'granted') {
+                        new Notification('SIAODQQ — Входящий звонок', { body: `${data.callerName} ${data.callType === 'video' ? 'видеозвонок' : 'аудиозвонок'}`, icon: `https://api.dicebear.com/7.x/avataaars/svg?seed=${data.callerName}` });
+                    }
+                });
+                socket.on('call_answered', async (data) => {
+                    if (peerConnection) {
+                        await peerConnection.setRemoteDescription(new RTCSessionDescription(data.answer));
+                        document.getElementById('callStatus').textContent = 'Подключено';
+                        document.getElementById('callStatus').style.color = '#10b981';
+                        startCallTimer();
+                    }
+                });
+                socket.on('ice_candidate', async (data) => {
+                    if (peerConnection && data.candidate) {
+                        try { await peerConnection.addIceCandidate(new RTCIceCandidate(data.candidate)); } catch(e) {}
+                    }
+                });
+                socket.on('call_ended', () => { endCall(true); });
+            } catch(e) {
+                console.warn('Socket.io не доступен');
+                loadConversations().then(() => {
+                    if (pendingStartChat) { handleStartChat(pendingStartChat); pendingStartChat = null; }
+                });
+            }
+        }
+
+        async function handleStartChat(targetUserId) {
+            const me = getUser();
+            const existing = conversations.find(c => {
+                if (c.type !== 'private') return false;
+                return c.members && c.members.some(m => m.id === parseInt(targetUserId));
+            });
+            if (existing) { openConversation(existing.id); return; }
+            try {
+                const res = await fetch('/api/conversations', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + getToken() },
+                    body: JSON.stringify({ memberIds: [parseInt(targetUserId)], type: 'private' })
+                });
+                const data = await res.json();
+                await loadConversations();
+                if (data.conversation) openConversation(data.conversation.id);
+            } catch(e) { console.error('Ошибка создания чата'); }
+        }
+
+        async function loadConversations() {
+            try {
+                const res = await fetch('/api/conversations', { headers: { 'Authorization': 'Bearer ' + getToken() } });
+                if (!res.ok) throw new Error('Failed');
+                const data = await res.json();
+                conversations = data.conversations || [];
+                renderConversations();
+            } catch(e) {
+                console.warn('Не удалось загрузить беседы');
+                const list = document.getElementById('chatList');
+                list.innerHTML = '<div class="p-6 text-center"><p class="text-xs opacity-30">Нет бесед. Создайте первую!</p></div>';
+            }
+        }
+
+        function renderConversations() {
+            const list = document.getElementById('chatList');
+            const me = getUser();
+            
+            if (conversations.length === 0) {
+                list.innerHTML = '<div class="p-6 text-center"><p class="text-xs opacity-30">Нет бесед. Создайте первую!</p></div>';
+                return;
+            }
+            
+            list.innerHTML = conversations.map(c => {
+                const isActive = c.id === activeConvId;
+                let displayName = c.name;
+                let avatarUrl = `https://api.dicebear.com/7.x/avataaars/svg?seed=group`;
+                
+                if (c.type === 'private' && c.members) {
+                    const other = c.members.find(m => m.id !== me.id);
+                    if (other) {
+                        displayName = other.name;
+                        avatarUrl = other.avatar || `https://api.dicebear.com/7.x/avataaars/svg?seed=${other.username}`;
+                    }
+                } else {
+                    avatarUrl = `https://api.dicebear.com/7.x/avataaars/svg?seed=${c.name || 'group'}`;
+                }
+                if (!displayName) displayName = 'Беседа #' + c.id;
+                
+                const lastMsg = c.last_message || 'Нет сообщений';
+                
+                return `
+                    <div class="chat-card ${isActive ? 'active' : ''}" onclick="openConversation(${c.id})" data-name="${displayName.toLowerCase()}">
+                        <div style="position:relative">
+                            <img src="${avatarUrl}" class="avatar-img">
+                        </div>
+                        <div class="flex-1 min-w-0">
+                            <div class="flex justify-between">
+                                <span class="font-bold text-sm truncate">${displayName}</span>
+                            </div>
+                            <p class="text-xs opacity-40 mt-1 truncate">${lastMsg}</p>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function filterChats() {
+            const q = document.getElementById('chatSearch').value.toLowerCase();
+            document.querySelectorAll('.chat-card').forEach(card => {
+                const name = card.dataset.name || '';
+                card.style.display = name.includes(q) ? '' : 'none';
+            });
+        }
+
+        async function openConversation(convId) {
+            activeConvId = convId;
+            renderConversations();
+            document.getElementById('emptyChatState').style.display = 'none';
+            document.getElementById('chatTopBar').style.display = 'flex';
+            document.getElementById('chatFlow').style.display = 'flex';
+            document.getElementById('inputArea').style.display = 'flex';
+            
+            const conv = conversations.find(c => c.id === convId);
+            const me = getUser();
+            let title = conv?.name || 'Беседа';
+            if (conv?.type === 'private' && conv?.members) {
+                const other = conv.members.find(m => m.id !== me.id);
+                if (other) title = other.name;
+            }
+            document.getElementById('chatTitle').textContent = title;
+            
+            try {
+                const res = await fetch(`/api/conversations/${convId}/messages`, { headers: { 'Authorization': 'Bearer ' + getToken() } });
+                const data = await res.json();
+                const flow = document.getElementById('chatFlow');
+                flow.innerHTML = '';
+                (data.messages || []).forEach(msg => appendMessage(msg));
+                flow.scrollTop = flow.scrollHeight;
+            } catch(e) {}
+            
+            if (socket) socket.emit('join_conversation', convId);
+        }
+
+        function appendMessage(msg) {
+            const flow = document.getElementById('chatFlow');
+            const me = getUser();
+            const isOwn = msg.sender_id === me?.id;
+            const div = document.createElement('div');
+            div.className = `msg-bubble ${isOwn ? 'msg-out' : 'msg-in'}`;
+            div.setAttribute('data-msg-id', msg.id || '');
+            if (!isOwn) {
+                div.innerHTML = `<div class="msg-sender">${msg.sender_name || 'Аноним'}</div>${msg.text}`;
+            } else {
+                div.textContent = msg.text;
+            }
+            flow.appendChild(div);
+            flow.scrollTop = flow.scrollHeight;
+        }
+
+        async function sendMessage() {
+            const input = document.getElementById('msgInput');
+            const text = input.value.trim();
+            if (!text || !activeConvId) return;
+            const me = getUser();
+            appendMessage({ id: 'temp_' + Date.now(), sender_id: me?.id, sender_name: me?.name, text, conversation_id: activeConvId });
+            input.value = '';
+            try {
+                await fetch(`/api/conversations/${activeConvId}/messages`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + getToken() },
+                    body: JSON.stringify({ text })
+                });
+            } catch(e) { console.error('Ошибка отправки'); }
+        }
+
+        async function openCreateChat() {
+            toggleModal('createChatModal', true);
+            try {
+                const res = await fetch('/api/users');
+                const data = await res.json();
+                allUsersForChat = (data.users || []).filter(u => u.id !== getUser()?.id);
+                renderMembersList();
+            } catch(e) {}
+        }
+
+        function renderMembersList() {
+            const container = document.getElementById('membersList');
+            container.innerHTML = allUsersForChat.map(u => `
+                <div class="member-chip ${selectedMemberIds.has(u.id) ? 'selected' : ''}" onclick="toggleMember(${u.id})">
+                    <img src="${u.avatar || `https://api.dicebear.com/7.x/avataaars/svg?seed=${u.username}`}" class="w-5 h-5 rounded-full">
+                    ${u.name}
+                </div>
+            `).join('');
+            if (allUsersForChat.length === 0) container.innerHTML = '<p class="text-xs opacity-30">Нет доступных пользователей</p>';
+        }
+
+        function toggleMember(id) {
+            if (selectedMemberIds.has(id)) selectedMemberIds.delete(id); else selectedMemberIds.add(id);
+            renderMembersList();
+        }
+
+        async function createConversation() {
+            if (selectedMemberIds.size === 0) return;
+            const name = document.getElementById('chatNameInput').value.trim();
+            const memberIds = Array.from(selectedMemberIds);
+            const type = memberIds.length > 1 ? 'group' : 'private';
+            try {
+                const res = await fetch('/api/conversations', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + getToken() },
+                    body: JSON.stringify({ name: type === 'group' ? name : '', memberIds, type })
+                });
+                const data = await res.json();
+                toggleModal('createChatModal', false);
+                selectedMemberIds.clear();
+                document.getElementById('chatNameInput').value = '';
+                await loadConversations();
+                if (data.conversation) openConversation(data.conversation.id);
+            } catch(e) { console.error('Ошибка создания беседы'); }
+        }
+
+        // =========== CALLING (WebRTC) ===========
+
+        function showCallUI(name, avatarUrl, type) {
+            const fs = document.getElementById('callFullscreen');
+            document.getElementById('callName').textContent = name;
+            document.getElementById('callAvatar').src = avatarUrl;
+            document.getElementById('callStatus').textContent = type === 'video' ? 'Visual Syncing...' : 'Neural Syncing...';
+            document.getElementById('callStatus').style.color = '';
+            document.getElementById('callTimer').textContent = '00:00';
+            document.getElementById('callInfoOverlay').style.display = '';
+            fs.classList.add('active');
+        }
+
+        async function startCall(type) {
+            if (!activeConvId) return;
+            currentCallType = type;
+            const conv = conversations.find(c => c.id === activeConvId);
+            const me = getUser();
+            let targetUser = null;
+            if (conv?.members) targetUser = conv.members.find(m => m.id !== me.id);
+            if (!targetUser) { alert('Звонки работают только в приватных чатах'); return; }
+            currentCallTargetId = targetUser.id;
+            const avatarUrl = targetUser.avatar || `https://api.dicebear.com/7.x/avataaars/svg?seed=${targetUser.username}`;
+            showCallUI(targetUser.name, avatarUrl, type);
+            try {
+                const constraints = { audio: true, video: type === 'video' };
+                localStream = await navigator.mediaDevices.getUserMedia(constraints);
+                if (type === 'video') {
+                    document.getElementById('localVideo').srcObject = localStream;
+                    document.getElementById('localVideoPip').style.display = 'block';
+                    isVideoOn = true;
+                }
+                peerConnection = new RTCPeerConnection({
+                    iceServers: [
+                        { urls: 'stun:stun.l.google.com:19302' },
+                        { urls: 'stun:stun1.l.google.com:19302' },
+                        { urls: 'stun:stun2.l.google.com:19302' }
+                    ]
+                });
+                localStream.getTracks().forEach(track => peerConnection.addTrack(track, localStream));
+                peerConnection.ontrack = (event) => {
+                    document.getElementById('remoteVideo').srcObject = event.streams[0];
+                    if (currentCallType === 'video') {
+                        document.getElementById('remoteVideoWrap').style.display = 'block';
+                        document.getElementById('callInfoOverlay').style.display = 'none';
+                    }
+                };
+                peerConnection.onicecandidate = (event) => {
+                    if (event.candidate && socket) socket.emit('ice_candidate', { targetUserId: currentCallTargetId, candidate: event.candidate });
+                };
+                peerConnection.oniceconnectionstatechange = () => {
+                    if (peerConnection.iceConnectionState === 'connected') {
+                        document.getElementById('callStatus').textContent = 'Подключено';
+                        document.getElementById('callStatus').style.color = '#10b981';
+                    } else if (peerConnection.iceConnectionState === 'disconnected' || peerConnection.iceConnectionState === 'failed') {
+                        document.getElementById('callStatus').textContent = 'Потеряно соединение';
+                        document.getElementById('callStatus').style.color = '#ef4444';
+                    }
+                };
+                const offer = await peerConnection.createOffer();
+                await peerConnection.setLocalDescription(offer);
+                if (socket) {
+                    socket.emit('call_user', { targetUserId: currentCallTargetId, offer, callerName: me.name, callType: type });
+                } else {
+                    document.getElementById('callStatus').textContent = 'Socket.io не подключён';
+                    document.getElementById('callStatus').style.color = '#ef4444';
+                }
+            } catch(e) {
+                document.getElementById('callStatus').textContent = 'Ошибка: ' + e.message;
+                document.getElementById('callStatus').style.color = '#ef4444';
+            }
+        }
+
+        async function acceptIncomingCall() {
+            if (!incomingCallData) return;
+            stopRingtone();
+            document.getElementById('incomingCallBanner').style.display = 'none';
+            const data = incomingCallData;
+            currentCallTargetId = data.callerId;
+            currentCallType = data.callType;
+            const avatarUrl = `https://api.dicebear.com/7.x/avataaars/svg?seed=${data.callerName}`;
+            showCallUI(data.callerName, avatarUrl, data.callType);
+            document.getElementById('callStatus').textContent = 'Подключение...';
+            try {
+                const constraints = { audio: true, video: data.callType === 'video' };
+                localStream = await navigator.mediaDevices.getUserMedia(constraints);
+                if (data.callType === 'video') {
+                    document.getElementById('localVideo').srcObject = localStream;
+                    document.getElementById('localVideoPip').style.display = 'block';
+                    isVideoOn = true;
+                }
+                peerConnection = new RTCPeerConnection({
+                    iceServers: [
+                        { urls: 'stun:stun.l.google.com:19302' },
+                        { urls: 'stun:stun1.l.google.com:19302' },
+                        { urls: 'stun:stun2.l.google.com:19302' }
+                    ]
+                });
+                localStream.getTracks().forEach(track => peerConnection.addTrack(track, localStream));
+                peerConnection.ontrack = (event) => {
+                    document.getElementById('remoteVideo').srcObject = event.streams[0];
+                    if (currentCallType === 'video') {
+                        document.getElementById('remoteVideoWrap').style.display = 'block';
+                        document.getElementById('callInfoOverlay').style.display = 'none';
+                    }
+                };
+                peerConnection.onicecandidate = (event) => {
+                    if (event.candidate && socket) socket.emit('ice_candidate', { targetUserId: currentCallTargetId, candidate: event.candidate });
+                };
+                await peerConnection.setRemoteDescription(new RTCSessionDescription(data.offer));
+                const answer = await peerConnection.createAnswer();
+                await peerConnection.setLocalDescription(answer);
+                socket.emit('call_answer', { targetUserId: data.callerId, answer });
+                document.getElementById('callStatus').textContent = 'Подключено';
+                document.getElementById('callStatus').style.color = '#10b981';
+                startCallTimer();
+            } catch(e) {
+                document.getElementById('callStatus').textContent = 'Ошибка';
+                document.getElementById('callStatus').style.color = '#ef4444';
+            }
+            incomingCallData = null;
+        }
+
+        function rejectIncomingCall() {
+            stopRingtone();
+            document.getElementById('incomingCallBanner').style.display = 'none';
+            if (incomingCallData && socket) socket.emit('end_call', { targetUserId: incomingCallData.callerId });
+            incomingCallData = null;
+        }
+
+        function endCall(remote = false) {
+            stopRingtone();
+            if (peerConnection) { peerConnection.close(); peerConnection = null; }
+            if (localStream) { localStream.getTracks().forEach(t => t.stop()); localStream = null; }
+            if (screenStream) { screenStream.getTracks().forEach(t => t.stop()); screenStream = null; }
+            if (callTimerInterval) { clearInterval(callTimerInterval); callTimerInterval = null; }
+            document.getElementById('callFullscreen').classList.remove('active');
+            document.getElementById('remoteVideoWrap').style.display = 'none';
+            document.getElementById('localVideoPip').style.display = 'none';
+            document.getElementById('screenShareOverlay').style.display = 'none';
+            document.getElementById('localVideo').srcObject = null;
+            document.getElementById('remoteVideo').srcObject = null;
+            document.getElementById('screenVideo').srcObject = null;
+            document.getElementById('incomingCallBanner').style.display = 'none';
+            if (!remote && currentCallTargetId && socket) socket.emit('end_call', { targetUserId: currentCallTargetId });
+            currentCallTargetId = null; callSeconds = 0; isMuted = false; isVideoOn = false; isScreenSharing = false;
+        }
+
+        function startCallTimer() {
+            callSeconds = 0;
+            if (callTimerInterval) clearInterval(callTimerInterval);
+            callTimerInterval = setInterval(() => {
+                callSeconds++;
+                const m = Math.floor(callSeconds / 60), s = callSeconds % 60;
+                document.getElementById('callTimer').textContent = (m<10?'0':'')+m+':'+(s<10?'0':'')+s;
+            }, 1000);
+        }
+
+        function toggleMute() {
+            isMuted = !isMuted;
+            if (localStream) localStream.getAudioTracks().forEach(t => t.enabled = !isMuted);
+            document.getElementById('muteBtnCall').classList.toggle('active', isMuted);
+            document.getElementById('muteBtnCall').style.background = isMuted ? '#ef4444' : '';
+        }
+
+        function toggleVideo() {
+            if (localStream) {
+                const vt = localStream.getVideoTracks();
+                if (vt.length > 0) {
+                    isVideoOn = !isVideoOn;
+                    vt.forEach(t => t.enabled = isVideoOn);
+                    document.getElementById('videoBtnCall').classList.toggle('active', isVideoOn);
+                    document.getElementById('localVideoPip').style.display = isVideoOn ? 'block' : 'none';
+                }
+            }
+        }
+
+        async function toggleScreenShare() {
+            const container = document.getElementById('screenShareOverlay');
+            const screenVid = document.getElementById('screenVideo');
+            const btn = document.getElementById('screenShareBtn');
+            if (isScreenSharing) {
+                if (screenStream) { screenStream.getTracks().forEach(t => t.stop()); screenStream = null; }
+                container.style.display = 'none'; screenVid.srcObject = null;
+                btn.classList.remove('active'); isScreenSharing = false;
+                if (peerConnection && localStream) {
+                    const senders = peerConnection.getSenders();
+                    const vs = senders.find(s => s.track && s.track.kind === 'video');
+                    const ct = localStream.getVideoTracks()[0];
+                    if (vs && ct) vs.replaceTrack(ct);
+                }
+            } else {
+                try {
+                    screenStream = await navigator.mediaDevices.getDisplayMedia({ video: true, audio: false });
+                    screenVid.srcObject = screenStream; container.style.display = 'block';
+                    btn.classList.add('active'); isScreenSharing = true;
+                    if (peerConnection) {
+                        const senders = peerConnection.getSenders();
+                        const vs = senders.find(s => s.track && s.track.kind === 'video');
+                        const st = screenStream.getVideoTracks()[0];
+                        if (vs && st) vs.replaceTrack(st); else if (st) peerConnection.addTrack(st, screenStream);
+                        st.onended = () => toggleScreenShare();
+                    }
+                } catch(e) { console.error('Ошибка демонстрации экрана:', e); }
+            }
+        }
+
+        function toggleModal(id, show) { document.getElementById(id).style.display = show ? 'flex' : 'none'; }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            if (!requireAuth()) return;
+            // Request notification permission
+            if ('Notification' in window && Notification.permission === 'default') {
+                Notification.requestPermission();
+            }
+            const params = new URLSearchParams(location.search);
+            const startChatUserId = params.get('startChat');
+            if (startChatUserId) { pendingStartChat = startChatUserId; history.replaceState({}, '', 'message.html'); }
+            initSocket();
+            setTimeout(() => {
+                if (!socketReady) {
+                    loadConversations().then(() => {
+                        if (pendingStartChat) { handleStartChat(pendingStartChat); pendingStartChat = null; }
+                    });
+                }
+            }, 3000);
+        });
+    </script>
+</body>
+</html>
