@@ -285,7 +285,6 @@ app.get('/api/posts', (req, res) => {
   } else {
     posts = db.prepare('SELECT p.*, u.name as author_name, u.username as author_username, u.avatar as author_avatar FROM posts p JOIN users u ON u.id = p.author_id ORDER BY p.created_at DESC LIMIT 50').all();
   }
-  // Добавляем лайки и комментарии
   const token = (req.headers.authorization || '').replace('Bearer ', '');
   const me = getUserByToken(token);
   posts.forEach(p => {
@@ -651,10 +650,23 @@ if (io) {
       }
     });
     socket.on('join_conversation', (convId) => { socket.join('conv_' + convId); });
-    socket.on('call_user', (data) => { const ts = userSockets.get(data.targetUserId); if (ts) ts.forEach(sid => io.to(sid).emit('incoming_call', { callerId: currentUserId, callerName: data.callerName, callType: data.callType, offer: data.offer })); });
+
+    // === CALLS ===
+    socket.on('call_user', (data) => {
+      const ts = userSockets.get(data.targetUserId);
+      if (ts) {
+        if (data.renegotiate) {
+          // Renegotiation (e.g. audio→video upgrade) — NOT a new call
+          ts.forEach(sid => io.to(sid).emit('renegotiate_offer', { callerId: currentUserId, offer: data.offer, callType: data.callType }));
+        } else {
+          ts.forEach(sid => io.to(sid).emit('incoming_call', { callerId: currentUserId, callerName: data.callerName, callType: data.callType, offer: data.offer }));
+        }
+      }
+    });
     socket.on('call_answer', (data) => { const ts = userSockets.get(data.targetUserId); if (ts) ts.forEach(sid => io.to(sid).emit('call_answered', { answer: data.answer, answererId: currentUserId })); });
     socket.on('ice_candidate', (data) => { const ts = userSockets.get(data.targetUserId); if (ts) ts.forEach(sid => io.to(sid).emit('ice_candidate', { candidate: data.candidate, fromUserId: currentUserId })); });
     socket.on('end_call', (data) => { const ts = userSockets.get(data.targetUserId); if (ts) ts.forEach(sid => io.to(sid).emit('call_ended', { fromUserId: currentUserId })); });
+
     socket.on('disconnect', () => {
       if (currentUserId && userSockets.has(currentUserId)) {
         userSockets.get(currentUserId).delete(socket.id);
