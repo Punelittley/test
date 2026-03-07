@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SIAODQQ | Группа</title>
+    <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Inter:wght@300;400;600;700;900&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <link rel="stylesheet" href="common-styles.css">
+    <style>
+        body { background: #030303; color: #fff; }
+        .grain { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: url('https://grainy-gradients.vercel.app/noise.svg'); opacity: 0.03; pointer-events: none; z-index: 100; }
+        .group-hero { height: 400px; width: 100%; position: relative; overflow: hidden; background: #111; }
+        .hero-overlay { position: absolute; inset: 0; background: linear-gradient(to bottom, transparent 20%, #030303 100%); z-index: 1; }
+        .hero-img { width: 100%; height: 100%; object-fit: cover; filter: brightness(0.6); }
+        .group-profile-header { margin-top: -120px; position: relative; z-index: 10; }
+        .group-avatar-big { width: 180px; height: 180px; border-radius: 45px; border: 8px solid #030303; background: #111; }
+        .post-card { background: rgba(255, 255, 255, 0.02); border: 1px solid rgba(255, 255, 255, 0.06); border-radius: 32px; padding: 24px; margin-bottom: 24px; }
+        .post-img { width: 100%; border-radius: 20px; margin-top: 16px; object-fit: cover; max-height: 500px; }
+        .comment-section { margin-top: 20px; padding-top: 20px; border-top: 1px solid rgba(255,255,255,0.05); }
+        .comment-item { display: flex; gap: 12px; margin-bottom: 16px; }
+        .comment-avatar { width: 32px; height: 32px; border-radius: 10px; background: #222; }
+        .comment-input-wrapper { display: flex; gap: 12px; background: rgba(255,255,255,0.03); padding: 12px; border-radius: 20px; border: 1px solid rgba(255,255,255,0.08); margin-bottom: 20px; }
+        .comment-input-wrapper input { background: transparent; border: none; outline: none; color: #fff; font-size: 13px; width: 100%; }
+        .btn-send-comment { color: var(--accent); cursor: pointer; transition: 0.3s; background: none; border: none; }
+        .btn-send-comment:hover { transform: scale(1.1); }
+        .btn-action { padding: 12px 28px; border-radius: 16px; font-size: 11px; font-weight: 900; text-transform: uppercase; transition: 0.3s; border: none; cursor: pointer; }
+        .btn-sub { background: #fff; color: #000; }
+        .btn-sub.active { background: rgba(255,255,255,0.1); color: #fff; border: 1px solid rgba(255,255,255,0.2); }
+        .tab-item { padding: 12px 24px; font-size: 11px; font-weight: 800; text-transform: uppercase; color: rgba(255,255,255,0.3); cursor: pointer; transition: 0.3s; border-bottom: 2px solid transparent; }
+        .tab-item.active { color: #fff; border-bottom-color: var(--accent); }
+        .interact-btn { display: flex; align-items: center; gap: 8px; color: rgba(255,255,255,0.3); font-size: 12px; font-weight: 700; transition: 0.3s; cursor: pointer; background: none; border: none; }
+        .interact-btn:hover, .interact-btn.active { color: #fff; }
+        .interact-btn.active svg { fill: #ef4444; stroke: #ef4444; }
+        .sidebar-glass { background: rgba(255, 255, 255, 0.02); border: 1px solid rgba(255, 255, 255, 0.06); border-radius: 32px; padding: 24px; position: sticky; top: 100px; }
+    </style>
+</head>
+<body>
+
+    <div class="grain"></div>
+
+    <header class="header-float">
+        <div class="header-float-inner">
+            <a href="index.html" class="header-logo huge-text text-lg">SIAODQQ</a>
+            <div id="nav-links" class="header-nav-pills"></div>
+            <div id="nav-actions" class="header-actions"></div>
+        </div>
+    </header>
+
+    <div class="group-hero">
+        <div class="hero-overlay"></div>
+        <img src="https://images.unsplash.com/photo-1614850523296-d8c1af93d400?q=80&w=2070&auto=format&fit=crop" class="hero-img">
+    </div>
+
+    <main class="max-w-[1300px] mx-auto px-6 pb-20">
+        <div class="group-profile-header flex flex-col md:flex-row items-end gap-8 mb-12 reveal">
+            <img src="" class="group-avatar-big" id="group-avatar">
+            <div class="flex-grow pb-4">
+                <div class="flex items-center gap-3 mb-2">
+                    <h1 class="huge-text text-4xl md:text-6xl" id="group-name">Загрузка...</h1>
+                </div>
+                <p class="text-white/40 font-bold uppercase tracking-widest text-xs" id="group-handle">@loading</p>
+            </div>
+            <div class="flex gap-3 pb-4">
+                <button class="btn-action btn-sub" id="sub-btn" onclick="toggleSubscription()">Подписаться</button>
+                <a href="channels.html" class="btn-action" style="background:rgba(255,255,255,0.05);color:#fff;border:1px solid rgba(255,255,255,0.1);text-decoration:none;">← Каналы</a>
+            </div>
+        </div>
+
+        <div class="flex border-b border-white/5 mb-10 reveal" id="tabs-container">
+            <div class="tab-item active" onclick="switchTab(this, 'posts')">Посты</div>
+            <div class="tab-item" onclick="switchTab(this, 'media')">Медиа</div>
+            <div class="tab-item" onclick="switchTab(this, 'members')">Участники</div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-10">
+            <div class="lg:col-span-8" id="content-area">
+                <div id="posts-feed"></div>
+            </div>
+            <div class="lg:col-span-4 reveal">
+                <div class="sidebar-glass space-y-8">
+                    <div>
+                        <h4 class="huge-text text-sm mb-4">О сообществе</h4>
+                        <p class="text-sm text-white/40 leading-relaxed font-medium" id="group-bio">Загрузка...</p>
+                    </div>
+                    <div class="grid grid-cols-2 gap-4">
+                        <div class="bg-white/5 p-4 rounded-2xl">
+                            <p class="huge-text text-xl mb-1" id="stat-members">0</p>
+                            <p class="text-[9px] uppercase font-black text-white/20">Участников</p>
+                        </div>
+                        <div class="bg-white/5 p-4 rounded-2xl">
+                            <p class="huge-text text-xl mb-1" id="stat-posts">0</p>
+                            <p class="text-[9px] uppercase font-black text-white/20">Публикаций</p>
+                        </div>
+                    </div>
+                    <div>
+                        <h4 class="huge-text text-sm mb-4">Владелец</h4>
+                        <div class="flex items-center gap-3" id="owner-info">
+                            <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=Admin" class="w-10 h-10 rounded-full bg-neutral-800">
+                            <div>
+                                <p class="text-xs font-black uppercase">Siaodqq_Dev</p>
+                                <p class="text-[10px] text-purple-500 font-bold uppercase">Создатель</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script src="common.js"></script>
+    <script>
+        let isSubscribed = false;
+        let channelId = null;
+        let channelData = null;
+
+        // Дефолтные данные для каналов без API
+        const defaultGroups = {
+            'NEURAL_CORE': { name: 'Neural Core', handle: '@neural_core', bio: 'Главный хаб новостей ИИ и нейросетей.', avatar: 'https://api.dicebear.com/7.x/shapes/svg?seed=NEURAL_CORE', members: 24000, posts: [{ id: 1, author: 'Neural Core', time: '2 часа назад', text: 'Новые возможности генерации! Оцените детализацию.', image: 'https://images.unsplash.com/photo-1677442136019-21780ecad995?w=900', likes: 1204, isLiked: false, comments: [{ user: 'Alex', text: 'Это нереально!' }] }] },
+            'UI_DARKNESS': { name: 'UI Darkness', handle: '@ui_darkness', bio: 'Эстетика темных интерфейсов и премиального UX.', avatar: 'https://api.dicebear.com/7.x/shapes/svg?seed=UI_DARKNESS', members: 8400, posts: [{ id: 1, author: 'UI Darkness', time: '5 часов назад', text: 'Новый тренд: ультра-минималистичный дарк-дизайн.', image: 'https://images.unsplash.com/photo-1555066931-4365d14bab8c?w=900', likes: 873, isLiked: false, comments: [] }] },
+            'CODE_RUNNERS': { name: 'Code Runners', handle: '@code_runners', bio: 'Сообщество хакеров и разработчиков систем.', avatar: 'https://api.dicebear.com/7.x/shapes/svg?seed=CODE_RUNNERS', members: 12000, posts: [{ id: 1, author: 'Code Runners', time: '1 час назад', text: 'Rust vs Go в 2024 — кто победит?', likes: 445, isLiked: false, comments: [{ user: 'DevPro', text: 'Rust однозначно!' }] }] },
+        };
+
+        function getDefaultGroup(name) {
+            return defaultGroups[name] || {
+                name: name.replace(/_/g, ' '),
+                handle: '@' + name.toLowerCase(),
+                bio: 'Сообщество SIAODQQ',
+                avatar: `https://api.dicebear.com/7.x/shapes/svg?seed=${name}`,
+                members: Math.floor(Math.random() * 50000),
+                posts: [{ id: 1, author: name.replace(/_/g, ' '), time: 'Недавно', text: 'Добро пожаловать в ' + name + '!', likes: Math.floor(Math.random() * 500), isLiked: false, comments: [] }]
+            };
+        }
+
+        async function loadChannel() {
+            const params = new URLSearchParams(location.search);
+            const id = params.get('id');
+            const name = params.get('name');
+
+            if (id) {
+                // Загружаем канал из API
+                try {
+                    const res = await fetch('/api/channels/' + id);
+                    if (res.ok) {
+                        const data = await res.json();
+                        channelData = data.channel;
+                        channelId = channelData.id;
+                        document.getElementById('group-name').innerText = channelData.name;
+                        document.getElementById('group-handle').innerText = '@' + channelData.name.toLowerCase().replace(/\s+/g, '_');
+                        document.getElementById('group-bio').innerText = channelData.description || 'Канал SIAODQQ';
+                        document.getElementById('group-avatar').src = channelData.avatar || `https://api.dicebear.com/7.x/shapes/svg?seed=${channelData.name}`;
+                        document.getElementById('stat-members').innerText = channelData.member_count || 0;
+
+                        if (channelData.members) {
+                            const owner = channelData.members.find(m => m.role === 'owner');
+                            if (owner) {
+                                document.getElementById('owner-info').innerHTML = `
+                                    <img src="${owner.avatar || `https://api.dicebear.com/7.x/avataaars/svg?seed=${owner.username}`}" class="w-10 h-10 rounded-full bg-neutral-800 cursor-pointer" onclick="location.href='profile_user.html?user=${owner.username}'">
+                                    <div>
+                                        <p class="text-xs font-black uppercase">${owner.name}</p>
+                                        <p class="text-[10px] text-purple-500 font-bold uppercase">Создатель</p>
+                                    </div>
+                                `;
+                            }
+                        }
+
+                        // Загружаем посты канала
+                        const postsRes = await fetch('/api/channels/' + id + '/posts');
+                        const postsData = await postsRes.json();
+                        const apiPosts = (postsData.posts || []).map((p, i) => ({
+                            id: p.id,
+                            author: p.author_name,
+                            time: getTimeAgo(p.created_at),
+                            text: p.text,
+                            image: p.file_type === 'image' ? p.file_url : null,
+                            likes: 0,
+                            isLiked: false,
+                            comments: []
+                        }));
+                        document.getElementById('stat-posts').innerText = apiPosts.length;
+                        groupPosts = apiPosts.length > 0 ? apiPosts : [{ id: 1, author: channelData.name, time: 'Только что', text: 'Добро пожаловать в канал!', likes: 0, isLiked: false, comments: [] }];
+                        renderPosts();
+                        return;
+                    }
+                } catch(e) {}
+            }
+
+            // Фоллбэк на дефолтные данные
+            const groupName = name || 'NEURAL_CORE';
+            const group = getDefaultGroup(groupName);
+            document.getElementById('group-name').innerText = group.name;
+            document.getElementById('group-handle').innerText = group.handle;
+            document.getElementById('group-bio').innerText = group.bio;
+            document.getElementById('group-avatar').src = group.avatar;
+            document.getElementById('stat-members').innerText = group.members.toLocaleString();
+            document.getElementById('stat-posts').innerText = group.posts.length;
+            groupPosts = group.posts;
+            renderPosts();
+        }
+
+        let groupPosts = [];
+
+        function getTimeAgo(dateStr) {
+            const now = new Date(), date = new Date(dateStr), diff = Math.floor((now - date) / 1000);
+            if (diff < 60) return 'только что';
+            if (diff < 3600) return Math.floor(diff / 60) + ' мин. назад';
+            if (diff < 86400) return Math.floor(diff / 3600) + ' ч. назад';
+            return Math.floor(diff / 86400) + ' дн. назад';
+        }
+
+        function renderPosts() {
+            const feed = document.getElementById('posts-feed');
+            const avatarSrc = document.getElementById('group-avatar').src;
+            feed.innerHTML = groupPosts.map(post => `
+                <div class="post-card reveal">
+                    <div class="flex items-center gap-3 mb-4">
+                        <img src="${avatarSrc}" class="w-10 h-10 rounded-xl">
+                        <div>
+                            <p class="text-sm font-black uppercase">${post.author}</p>
+                            <p class="text-[10px] text-white/20 font-bold uppercase">${post.time}</p>
+                        </div>
+                    </div>
+                    <p class="text-sm text-white/70 leading-relaxed">${post.text}</p>
+                    ${post.image ? `<img src="${post.image}" class="post-img">` : ''}
+                    
+                    <div class="flex gap-6 mt-6 pt-6 border-t border-white/5">
+                        <button class="interact-btn ${post.isLiked ? 'active' : ''}" onclick="toggleLike(${post.id})">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"></path></svg>
+                            <span>${post.likes}</span>
+                        </button>
+                        <div class="interact-btn">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"></path></svg>
+                            ${(post.comments || []).length}
+                        </div>
+                    </div>
+
+                    <div class="comment-section">
+                        <div class="comment-input-wrapper">
+                            <input type="text" id="input-post-${post.id}" placeholder="Написать комментарий..." onkeydown="if(event.key==='Enter')addComment(${post.id})">
+                            <button class="btn-send-comment" onclick="addComment(${post.id})">
+                                <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20"><path d="M10.894 2.553a1 1 0 00-1.788 0l-7 14a1 1 0 001.169 1.409l5-1.429A1 1 0 009 15.571V11a1 1 0 112 0v4.571a1 1 0 00.725.962l5 1.428a1 1 0 001.17-1.408l-7-14z"></path></svg>
+                            </button>
+                        </div>
+                        <div>
+                            ${(post.comments || []).map(c => `
+                                <div class="comment-item">
+                                    <div class="comment-avatar"></div>
+                                    <div>
+                                        <p class="text-[11px] font-black uppercase text-purple-400">${c.user}</p>
+                                        <p class="text-xs text-white/60">${c.text}</p>
+                                    </div>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function toggleSubscription() {
+            isSubscribed = !isSubscribed;
+            const btn = document.getElementById('sub-btn');
+            if (isSubscribed) {
+                btn.innerText = "Отписаться";
+                btn.classList.add('active');
+                if (channelId && isLoggedIn()) {
+                    fetch('/api/channels/' + channelId + '/join', { method: 'POST', headers: { 'Authorization': 'Bearer ' + getToken() } });
+                }
+            } else {
+                btn.innerText = "Подписаться";
+                btn.classList.remove('active');
+                if (channelId && isLoggedIn()) {
+                    fetch('/api/channels/' + channelId + '/leave', { method: 'POST', headers: { 'Authorization': 'Bearer ' + getToken() } });
+                }
+            }
+        }
+
+        function toggleLike(postId) {
+            const post = groupPosts.find(p => p.id === postId);
+            if (!post) return;
+            post.isLiked = !post.isLiked;
+            post.likes = post.isLiked ? post.likes + 1 : post.likes - 1;
+            renderPosts();
+        }
+
+        function addComment(postId) {
+            const input = document.getElementById(`input-post-${postId}`);
+            const text = input.value.trim();
+            if (!text) return;
+            const post = groupPosts.find(p => p.id === postId);
+            if (!post.comments) post.comments = [];
+            const user = getUser();
+            post.comments.unshift({ user: user ? user.name : "Вы", text: text });
+            input.value = "";
+            renderPosts();
+        }
+
+        function switchTab(el, tabName) {
+            document.querySelectorAll('.tab-item').forEach(t => t.classList.remove('active'));
+            el.classList.add('active');
+            const content = document.getElementById('posts-feed');
+            if (tabName === 'members' && channelData && channelData.members) {
+                content.innerHTML = '<div class="space-y-4">' + channelData.members.map(m => `
+                    <div class="post-card flex items-center gap-4 cursor-pointer" onclick="location.href='profile_user.html?user=${m.username}'">
+                        <img src="${m.avatar || `https://api.dicebear.com/7.x/avataaars/svg?seed=${m.username}`}" class="w-12 h-12 rounded-full">
+                        <div>
+                            <p class="font-bold text-sm">${m.name}</p>
+                            <p class="text-[10px] text-purple-400 uppercase font-bold">${m.role}</p>
+                        </div>
+                    </div>
+                `).join('') + '</div>';
+            } else if (tabName !== 'posts') {
+                content.innerHTML = `<div class="p-20 text-center opacity-20 uppercase font-black tracking-widest">Раздел ${tabName} пуст</div>`;
+            } else {
+                renderPosts();
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', () => { loadChannel(); });
+    </script>
+</body>
+</html>

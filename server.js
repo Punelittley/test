@@ -140,6 +140,26 @@ db.exec(`
     FOREIGN KEY (channel_id) REFERENCES channels(id),
     FOREIGN KEY (author_id) REFERENCES users(id)
   );
+
+  CREATE TABLE IF NOT EXISTS post_likes (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    post_id INTEGER NOT NULL,
+    user_id INTEGER NOT NULL,
+    created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (post_id) REFERENCES posts(id) ON DELETE CASCADE,
+    FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
+    UNIQUE(post_id, user_id)
+  );
+
+  CREATE TABLE IF NOT EXISTS post_comments (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    post_id INTEGER NOT NULL,
+    user_id INTEGER NOT NULL,
+    text TEXT NOT NULL,
+    created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (post_id) REFERENCES posts(id) ON DELETE CASCADE,
+    FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+  );
 `);
 
 // Добавляем колонки если их нет
@@ -229,6 +249,8 @@ app.delete('/api/profile', authMiddleware, (req, res) => {
     db.prepare('DELETE FROM blocked_users WHERE user_id = ? OR blocked_user_id = ?').run(req.user.id, req.user.id);
     db.prepare('DELETE FROM messages WHERE sender_id = ?').run(req.user.id);
     db.prepare('DELETE FROM conversation_members WHERE user_id = ?').run(req.user.id);
+    db.prepare('DELETE FROM post_comments WHERE user_id = ?').run(req.user.id);
+    db.prepare('DELETE FROM post_likes WHERE user_id = ?').run(req.user.id);
     db.prepare('DELETE FROM posts WHERE author_id = ?').run(req.user.id);
     db.prepare('DELETE FROM tracks WHERE uploader_id = ?').run(req.user.id);
     db.prepare('DELETE FROM channel_members WHERE user_id = ?').run(req.user.id);
@@ -263,6 +285,15 @@ app.get('/api/posts', (req, res) => {
   } else {
     posts = db.prepare('SELECT p.*, u.name as author_name, u.username as author_username, u.avatar as author_avatar FROM posts p JOIN users u ON u.id = p.author_id ORDER BY p.created_at DESC LIMIT 50').all();
   }
+  // Добавляем лайки и комментарии
+  const token = (req.headers.authorization || '').replace('Bearer ', '');
+  const me = getUserByToken(token);
+  posts.forEach(p => {
+    p.likes_count = db.prepare('SELECT COUNT(*) as cnt FROM post_likes WHERE post_id = ?').get(p.id).cnt;
+    p.comments_count = db.prepare('SELECT COUNT(*) as cnt FROM post_comments WHERE post_id = ?').get(p.id).cnt;
+    p.is_liked = me ? !!db.prepare('SELECT 1 FROM post_likes WHERE post_id = ? AND user_id = ?').get(p.id, me.id) : false;
+    p.comments = db.prepare('SELECT pc.*, u.name as user_name, u.username as user_username, u.avatar as user_avatar FROM post_comments pc JOIN users u ON u.id = pc.user_id WHERE pc.post_id = ? ORDER BY pc.created_at ASC LIMIT 20').all(p.id);
+  });
   res.json({ posts });
 });
 
@@ -270,7 +301,33 @@ app.post('/api/posts', authMiddleware, (req, res) => {
   const { text } = req.body;
   if (!text || !text.trim()) return res.status(400).json({ error: 'Пустой пост' });
   const result = db.prepare('INSERT INTO posts (author_id, text) VALUES (?, ?)').run(req.user.id, text.trim());
-  res.json({ post: { id: result.lastInsertRowid, author_id: req.user.id, author_name: req.user.name, author_username: req.user.username, author_avatar: req.user.avatar, text: text.trim(), created_at: new Date().toISOString() } });
+  res.json({ post: { id: result.lastInsertRowid, author_id: req.user.id, author_name: req.user.name, author_username: req.user.username, author_avatar: req.user.avatar, text: text.trim(), created_at: new Date().toISOString(), likes_count: 0, comments_count: 0, is_liked: false, comments: [] } });
+});
+
+// --- LIKES API ---
+app.post('/api/posts/:id/like', authMiddleware, (req, res) => {
+  const postId = parseInt(req.params.id);
+  const existing = db.prepare('SELECT 1 FROM post_likes WHERE post_id = ? AND user_id = ?').get(postId, req.user.id);
+  if (existing) {
+    db.prepare('DELETE FROM post_likes WHERE post_id = ? AND user_id = ?').run(postId, req.user.id);
+    const count = db.prepare('SELECT COUNT(*) as cnt FROM post_likes WHERE post_id = ?').get(postId).cnt;
+    res.json({ liked: false, likes_count: count });
+  } else {
+    try {
+      db.prepare('INSERT INTO post_likes (post_id, user_id) VALUES (?, ?)').run(postId, req.user.id);
+    } catch(e) {}
+    const count = db.prepare('SELECT COUNT(*) as cnt FROM post_likes WHERE post_id = ?').get(postId).cnt;
+    res.json({ liked: true, likes_count: count });
+  }
+});
+
+// --- COMMENTS API ---
+app.post('/api/posts/:id/comments', authMiddleware, (req, res) => {
+  const postId = parseInt(req.params.id);
+  const { text } = req.body;
+  if (!text || !text.trim()) return res.status(400).json({ error: 'Пустой комментарий' });
+  const result = db.prepare('INSERT INTO post_comments (post_id, user_id, text) VALUES (?, ?, ?)').run(postId, req.user.id, text.trim());
+  res.json({ comment: { id: result.lastInsertRowid, post_id: postId, user_id: req.user.id, user_name: req.user.name, user_username: req.user.username, user_avatar: req.user.avatar, text: text.trim(), created_at: new Date().toISOString() } });
 });
 
 // --- FRIENDS API ---
@@ -478,7 +535,6 @@ app.post('/api/channels/:id/posts', authMiddleware, (req, res) => {
   const { text, file_url, file_type, file_name } = req.body;
   const channel = db.prepare('SELECT * FROM channels WHERE id = ?').get(req.params.id);
   if (!channel) return res.status(404).json({ error: 'Канал не найден' });
-  // Only owner can post
   if (channel.owner_id !== req.user.id) return res.status(403).json({ error: 'Только владелец канала может публиковать' });
   if (!text && !file_url) return res.status(400).json({ error: 'Пустая публикация' });
   const result = db.prepare('INSERT INTO channel_posts (channel_id, author_id, text, file_url, file_type, file_name) VALUES (?, ?, ?, ?, ?, ?)').run(req.params.id, req.user.id, text || '', file_url || '', file_type || 'text', file_name || '');
@@ -548,6 +604,8 @@ app.delete('/api/admin/users/:id', authMiddleware, adminMiddleware, (req, res) =
   db.prepare('DELETE FROM blocked_users WHERE user_id = ? OR blocked_user_id = ?').run(userId, userId);
   db.prepare('DELETE FROM messages WHERE sender_id = ?').run(userId);
   db.prepare('DELETE FROM conversation_members WHERE user_id = ?').run(userId);
+  db.prepare('DELETE FROM post_comments WHERE user_id = ?').run(userId);
+  db.prepare('DELETE FROM post_likes WHERE user_id = ?').run(userId);
   db.prepare('DELETE FROM posts WHERE author_id = ?').run(userId);
   db.prepare('DELETE FROM tracks WHERE uploader_id = ?').run(userId);
   db.prepare('DELETE FROM channel_members WHERE user_id = ?').run(userId);
@@ -561,20 +619,20 @@ app.delete('/api/admin/posts/:id', authMiddleware, adminMiddleware, (req, res) =
   res.json({ ok: true });
 });
 
-// Make user admin
 app.post('/api/admin/users/:id/make-admin', authMiddleware, adminMiddleware, (req, res) => {
   db.prepare('UPDATE users SET is_admin = 1 WHERE id = ?').run(parseInt(req.params.id));
   res.json({ ok: true });
 });
 
 // --- HTML маршруты ---
-const htmlPages = ['auth', 'profile', 'users', 'message', 'edit_info', 'music', 'profile_user', 'friends', 'upload', 'admin', 'channels', 'create_channel'];
+const htmlPages = ['auth', 'profile', 'users', 'message', 'edit_info', 'music', 'profile_user', 'friends', 'upload', 'admin', 'channels', 'create_channel', 'group_info'];
 htmlPages.forEach(page => {
   app.get('/' + page, (req, res) => { res.sendFile(path.join(__dirname, 'public', page + '.html')); });
 });
 
-app.get('/', (req, res) => { res.sendFile(path.join(__dirname, 'public', 'feed.html')); });
-app.get('*', (req, res) => { if (!req.path.startsWith('/api')) res.sendFile(path.join(__dirname, 'public', 'feed.html')); });
+app.get('/', (req, res) => { res.sendFile(path.join(__dirname, 'public', 'index.html')); });
+app.get('/feed', (req, res) => { res.sendFile(path.join(__dirname, 'public', 'feed.html')); });
+app.get('*', (req, res) => { if (!req.path.startsWith('/api')) res.sendFile(path.join(__dirname, 'public', 'index.html')); });
 
 // --- SOCKET.IO ---
 if (io) {
@@ -607,7 +665,4 @@ if (io) {
 }
 
 const PORT = process.env.PORT || 3000;
-
-server.listen(PORT, () => {
-  console.log("SIAODQQ server running on port " + PORT);
-});
+server.listen(PORT, '0.0.0.0', () => console.log(`SIAODQQ сервер запущен на порту ${PORT}`));

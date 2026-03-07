@@ -8,24 +8,22 @@
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="stylesheet" href="common-styles.css">
     <style>
-        .bg-glow {
-            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
-            z-index: 0; pointer-events: none;
-        }
-        .blob {
-            position: absolute; width: 600px; height: 600px;
-            background: radial-gradient(circle, rgba(139, 92, 246, 0.1) 0%, transparent 70%);
-            border-radius: 50%; filter: blur(80px);
-        }
-        .post-img {
-            width: 100%; height: 450px; object-fit: cover;
-            border-radius: 24px; filter: brightness(0.9);
-        }
-        .post-create-area textarea {
-            background: transparent; border: none; width: 100%; resize: none; color: #fff;
-            font-size: 16px; outline: none; font-family: 'Inter', sans-serif;
-        }
+        .bg-glow { position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; }
+        .blob { position: absolute; width: 600px; height: 600px; background: radial-gradient(circle, rgba(139, 92, 246, 0.1) 0%, transparent 70%); border-radius: 50%; filter: blur(80px); }
+        .post-img { width: 100%; height: 450px; object-fit: cover; border-radius: 24px; filter: brightness(0.9); }
+        .post-create-area textarea { background: transparent; border: none; width: 100%; resize: none; color: #fff; font-size: 16px; outline: none; font-family: 'Inter', sans-serif; }
         .post-create-area textarea::placeholder { color: rgba(255,255,255,0.2); }
+        .interact-btn { display: flex; align-items: center; gap: 8px; color: rgba(255,255,255,0.3); font-size: 12px; font-weight: 700; transition: 0.3s; cursor: pointer; background: none; border: none; }
+        .interact-btn:hover, .interact-btn.active { color: #fff; }
+        .interact-btn.active svg { fill: #ef4444; stroke: #ef4444; }
+        .comment-section { margin-top: 20px; padding-top: 20px; border-top: 1px solid rgba(255,255,255,0.05); }
+        .comment-item { display: flex; gap: 12px; margin-bottom: 16px; }
+        .comment-avatar { width: 32px; height: 32px; border-radius: 10px; background: #222; overflow: hidden; flex-shrink: 0; }
+        .comment-avatar img { width: 100%; height: 100%; object-fit: cover; }
+        .comment-input-wrapper { display: flex; gap: 12px; background: rgba(255,255,255,0.03); padding: 12px; border-radius: 20px; border: 1px solid rgba(255,255,255,0.08); margin-bottom: 20px; }
+        .comment-input-wrapper input { background: transparent; border: none; outline: none; color: #fff; font-size: 13px; width: 100%; font-family: 'Inter', sans-serif; }
+        .btn-send-comment { color: var(--accent); cursor: pointer; transition: 0.3s; background: none; border: none; }
+        .btn-send-comment:hover { transform: scale(1.1); }
     </style>
 </head>
 <body>
@@ -124,11 +122,13 @@
 
         async function loadFeed() {
             try {
-                const res = await fetch('/api/posts');
+                const headers = {};
+                const token = getToken();
+                if (token) headers['Authorization'] = 'Bearer ' + token;
+                const res = await fetch('/api/posts', { headers });
                 const data = await res.json();
                 renderFeedPosts(data.posts || []);
             } catch(e) {
-                // Показываем демо-пост при отсутствии сервера
                 document.getElementById('feedPosts').innerHTML = `
                     <div class="glass p-8">
                         <div class="flex items-center justify-between mb-6">
@@ -140,7 +140,7 @@
                                 </div>
                             </div>
                         </div>
-                        <p class="text-[18px] leading-relaxed mb-8 text-white/90">SIAODQQ задает новый стандарт взаимодействия. Мы создаем пространство, где дизайн — это способ мыслить.</p>
+                        <p class="text-[18px] leading-relaxed mb-8 text-white/90">SIAODQQ задает новый стандарт взаимодействия.</p>
                         <img src="https://images.unsplash.com/photo-1614850523296-d8c1af93d400?w=1200" class="post-img" alt="Post">
                     </div>
                 `;
@@ -155,6 +155,17 @@
             }
             container.innerHTML = posts.map(post => {
                 const avatarSrc = post.author_avatar || `https://api.dicebear.com/7.x/avataaars/svg?seed=${post.author_username}`;
+                const commentsHtml = (post.comments || []).map(c => {
+                    const cAv = c.user_avatar || `https://api.dicebear.com/7.x/avataaars/svg?seed=${c.user_username}`;
+                    return `<div class="comment-item">
+                        <div class="comment-avatar"><img src="${cAv}"></div>
+                        <div>
+                            <p class="text-[11px] font-black uppercase text-purple-400">${escapeHtml(c.user_name)}</p>
+                            <p class="text-xs text-white/60">${escapeHtml(c.text)}</p>
+                        </div>
+                    </div>`;
+                }).join('');
+
                 return `
                     <div class="glass p-8 mb-8">
                         <div class="flex items-center justify-between mb-6">
@@ -163,15 +174,67 @@
                                     <img src="${avatarSrc}" class="w-full h-full object-cover">
                                 </div>
                                 <div>
-                                    <p class="font-bold text-[16px] cursor-pointer hover:text-purple-400 transition" onclick="location.href='profile_user.html?user=${encodeURIComponent(post.author_username)}'">${post.author_name}</p>
+                                    <p class="font-bold text-[16px] cursor-pointer hover:text-purple-400 transition" onclick="location.href='profile_user.html?user=${encodeURIComponent(post.author_username)}'">${escapeHtml(post.author_name)}</p>
                                     <p class="text-[10px] opacity-30 font-bold uppercase tracking-widest">${getTimeAgo(post.created_at)}</p>
                                 </div>
                             </div>
                         </div>
                         <p class="text-[18px] leading-relaxed text-white/90">${escapeHtml(post.text)}</p>
+                        
+                        <div class="flex gap-6 mt-6 pt-6 border-t border-white/5">
+                            <button class="interact-btn ${post.is_liked ? 'active' : ''}" onclick="toggleLike(${post.id}, this)">
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"></path></svg>
+                                <span class="like-count">${post.likes_count || 0}</span>
+                            </button>
+                            <div class="interact-btn">
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"></path></svg>
+                                <span>${post.comments_count || 0}</span>
+                            </div>
+                        </div>
+
+                        <div class="comment-section">
+                            <div class="comment-input-wrapper" ${!isLoggedIn() ? 'style="display:none"' : ''}>
+                                <input type="text" id="comment-input-${post.id}" placeholder="Написать комментарий..." onkeydown="if(event.key==='Enter')addComment(${post.id})">
+                                <button class="btn-send-comment" onclick="addComment(${post.id})">
+                                    <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20"><path d="M10.894 2.553a1 1 0 00-1.788 0l-7 14a1 1 0 001.169 1.409l5-1.429A1 1 0 009 15.571V11a1 1 0 112 0v4.571a1 1 0 00.725.962l5 1.428a1 1 0 001.17-1.408l-7-14z"></path></svg>
+                                </button>
+                            </div>
+                            <div id="comments-${post.id}">${commentsHtml}</div>
+                        </div>
                     </div>
                 `;
             }).join('');
+        }
+
+        async function toggleLike(postId, btn) {
+            if (!isLoggedIn()) { location.href = 'auth.html'; return; }
+            try {
+                const res = await fetch('/api/posts/' + postId + '/like', {
+                    method: 'POST',
+                    headers: { 'Authorization': 'Bearer ' + getToken() }
+                });
+                const data = await res.json();
+                btn.classList.toggle('active', data.liked);
+                btn.querySelector('.like-count').textContent = data.likes_count;
+            } catch(e) {}
+        }
+
+        async function addComment(postId) {
+            if (!isLoggedIn()) { location.href = 'auth.html'; return; }
+            const input = document.getElementById('comment-input-' + postId);
+            const text = input.value.trim();
+            if (!text) return;
+            try {
+                const res = await fetch('/api/posts/' + postId + '/comments', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + getToken() },
+                    body: JSON.stringify({ text })
+                });
+                if (res.ok) {
+                    input.value = '';
+                    loadFeed();
+                }
+            } catch(e) {}
         }
 
         async function createFeedPost() {

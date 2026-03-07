@@ -3,34 +3,38 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>SIAODQQ | Каналы</title>
-    <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <title>SIAODQQ | Universe</title>
+    <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Inter:wght@300;400;600;800;900&display=swap" rel="stylesheet">
     <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
     <link rel="stylesheet" href="common-styles.css">
     <style>
-        .channel-card { transition: 0.3s; cursor: pointer; }
-        .channel-card:hover { border-color: rgba(255,255,255,0.15); transform: translateY(-2px); }
-        .channel-avatar { width: 70px; height: 70px; border-radius: 20px; background: linear-gradient(135deg, var(--accent), #3b82f6); display: flex; align-items: center; justify-content: center; flex-shrink: 0; font-size: 28px; }
-        .channel-avatar img { width: 100%; height: 100%; object-fit: cover; border-radius: 20px; }
-        .btn-create-channel { background: #fff; color: #000; padding: 12px 28px; border-radius: 100px; font-size: 10px; font-weight: 900; text-transform: uppercase; transition: 0.3s; border: none; cursor: pointer; text-decoration: none; display: inline-block; }
-        .btn-create-channel:hover { background: var(--accent); color: #fff; }
-        .btn-join { background: var(--accent); color: #fff; padding: 8px 20px; border-radius: 100px; font-size: 9px; font-weight: 900; text-transform: uppercase; border: none; cursor: pointer; transition: 0.3s; }
-        .btn-join:hover { transform: scale(1.05); box-shadow: 0 4px 20px var(--accent-glow); }
-        .btn-leave { background: rgba(255,255,255,0.05); color: rgba(255,255,255,0.5); padding: 8px 20px; border-radius: 100px; font-size: 9px; font-weight: 900; text-transform: uppercase; border: 1px solid var(--border); cursor: pointer; transition: 0.3s; }
-        .btn-leave:hover { background: rgba(239,68,68,0.1); color: #ef4444; border-color: rgba(239,68,68,0.3); }
-        .btn-open { background: rgba(139,92,246,0.1); color: var(--accent); padding: 8px 20px; border-radius: 100px; font-size: 9px; font-weight: 900; text-transform: uppercase; border: 1px solid rgba(139,92,246,0.2); cursor: pointer; transition: 0.3s; text-decoration: none; }
-        .btn-open:hover { background: rgba(139,92,246,0.2); }
-        .tab-btn { padding: 10px 24px; border-radius: 100px; font-size: 10px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em; cursor: pointer; transition: 0.3s; background: rgba(255,255,255,0.03); border: 1px solid var(--border); color: rgba(255,255,255,0.4); }
-        .tab-btn:hover { border-color: var(--accent); color: #fff; }
-        .tab-btn.active { background: var(--accent); border-color: var(--accent); color: #fff; }
-        .search-input { background: rgba(255,255,255,0.03); border: 1px solid var(--border); border-radius: 20px; padding: 14px 24px; width: 100%; color: #fff; transition: 0.4s; outline: none; font-family: 'Inter', sans-serif; font-size: 14px; }
-        .search-input:focus { border-color: var(--accent); box-shadow: 0 0 20px rgba(139, 92, 246, 0.1); }
-        .channel-post { border-bottom: 1px solid var(--border); padding: 16px 0; }
-        .channel-post:last-child { border-bottom: none; }
-        .post-img { max-width: 100%; max-height: 400px; border-radius: 16px; object-fit: cover; margin-top: 8px; }
+        :root { --accent-main: #8b5cf6; --card-bg: rgba(255, 255, 255, 0.02); }
+        body { background: #000; overflow-x: hidden; color: #fff; }
+        .grain { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: url('https://grainy-gradients.vercel.app/noise.svg'); opacity: 0.04; pointer-events: none; z-index: 100; }
+        .hero-bg-text { position: fixed; top: 40%; left: 50%; transform: translate(-50%, -50%); font-size: 20vw; font-family: 'Archivo Black'; line-height: 0.8; color: rgba(255,255,255,0.02); white-space: nowrap; z-index: -1; text-transform: uppercase; letter-spacing: -0.05em; }
+        .channel-card-premium { background: var(--card-bg); border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 35px; overflow: hidden; transition: border-color 0.4s; position: relative; backdrop-filter: blur(20px); height: 100%; display: flex; flex-direction: column; cursor: pointer; }
+        .channel-card-premium:hover { border-color: rgba(139, 92, 246, 0.5); }
+        .inner-glow { position: absolute; inset: 0; background: radial-gradient(circle at var(--x, 50%) var(--y, 50%), rgba(139, 92, 246, 0.15) 0%, transparent 60%); opacity: 0; transition: opacity 0.4s; pointer-events: none; }
+        .channel-card-premium:hover .inner-glow { opacity: 1; }
+        .banner-wrapper { height: 140px; width: 100%; position: relative; overflow: hidden; }
+        .banner-gradient { width: 100%; height: 100%; transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1); }
+        .channel-card-premium:hover .banner-gradient { transform: scale(1.15); }
+        .avatar-float { width: 80px; height: 80px; border-radius: 25px; border: 6px solid #000; margin-top: -40px; margin-left: 24px; position: relative; z-index: 10; background: #111; box-shadow: 0 10px 30px rgba(0,0,0,0.5); }
+        .btn-premium { background: #fff; color: #000; padding: 12px 0; border-radius: 18px; font-size: 11px; font-weight: 900; text-transform: uppercase; letter-spacing: 0.1em; transition: 0.3s; width: 100%; border: none; cursor: pointer; }
+        .btn-premium:hover { background: var(--accent-main); color: #fff; box-shadow: 0 10px 20px rgba(139, 92, 246, 0.3); transform: translateY(-2px); }
+        .pills-container::-webkit-scrollbar { display: none; }
+        .pill-item { padding: 10px 24px; border-radius: 100px; border: 1px solid rgba(255,255,255,0.05); background: rgba(255,255,255,0.02); color: rgba(255,255,255,0.3); font-size: 11px; font-weight: 800; text-transform: uppercase; transition: 0.4s; white-space: nowrap; cursor: pointer; }
+        .pill-item:hover, .pill-item.active { background: #fff; color: #000; border-color: #fff; }
+        .live-indicator { position: absolute; top: 15px; right: 15px; background: #ef4444; color: #fff; padding: 4px 10px; border-radius: 10px; font-size: 9px; font-weight: 900; text-transform: uppercase; z-index: 10; display: flex; align-items: center; gap: 5px; }
+        .live-dot { width: 5px; height: 5px; background: #fff; border-radius: 50%; animation: pulse 1s infinite; }
+        @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.4; } }
     </style>
 </head>
-<body class="pb-20">
+<body>
+
+    <div class="grain"></div>
+    <div class="hero-bg-text" id="bg-text">SIAODQQ</div>
 
     <header class="header-float">
         <div class="header-float-inner">
@@ -40,272 +44,123 @@
         </div>
     </header>
 
-    <main class="max-w-[1400px] mx-auto px-10 pt-24" style="padding-left: 110px;">
-        <div class="flex flex-col lg:flex-row justify-between items-start lg:items-end gap-6 mb-10">
+    <main class="max-w-[1500px] mx-auto pt-44 pb-20 px-8 relative z-10">
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-20 items-end mb-24 reveal">
             <div>
-                <h1 class="huge-text text-7xl leading-[0.8] mb-4">NEURAL<br><span class="text-transparent" style="-webkit-text-stroke: 1px white;">CHANNELS</span></h1>
-                <p class="text-[11px] font-black uppercase tracking-[0.3em] opacity-30">Информационные каналы SIAODQQ</p>
+                <h2 class="text-purple-500 font-black text-xs uppercase tracking-[0.4em] mb-4">Discovery Hub</h2>
+                <h1 class="huge-text text-7xl md:text-9xl leading-[0.8] mb-8">
+                    FUTURE<br><span class="text-transparent" style="-webkit-text-stroke: 1.5px white;">MEDIA</span>
+                </h1>
+                <p class="text-white/30 text-lg max-w-sm font-light italic">Погрузитесь в сообщества нового поколения.</p>
             </div>
-            <a href="create_channel.html" class="btn-create-channel">+ Создать канал</a>
-        </div>
-
-        <div class="mb-8">
-            <input type="text" id="channelSearch" placeholder="Поиск каналов..." class="search-input" oninput="searchChannels()">
-        </div>
-
-        <div class="flex flex-wrap gap-3 mb-10">
-            <button class="tab-btn active" onclick="switchTab('all', this)">Все каналы</button>
-            <button class="tab-btn" onclick="switchTab('my', this)">Мои каналы</button>
-        </div>
-
-        <!-- Channel View (hidden by default) -->
-        <div id="channelView" style="display:none;">
-            <div class="mb-6">
-                <button onclick="closeChannelView()" class="text-[10px] font-black uppercase tracking-widest opacity-30 hover:opacity-100 transition" style="background:none;border:none;color:#fff;cursor:pointer;">← Назад к каналам</button>
-            </div>
-            <div class="glass-card p-8 mb-6">
-                <div class="flex items-center gap-6 mb-6">
-                    <div class="channel-avatar" id="viewChannelAvatar">📢</div>
-                    <div class="flex-1">
-                        <h2 class="huge-text text-3xl" id="viewChannelName">—</h2>
-                        <p class="text-xs opacity-40 mt-1" id="viewChannelDesc">—</p>
-                        <p class="text-[9px] opacity-20 uppercase font-bold mt-2" id="viewChannelMeta">—</p>
-                    </div>
-                    <div id="viewChannelActions"></div>
+            <div class="flex flex-col gap-6">
+                <div class="relative">
+                    <input type="text" placeholder="Поиск реальностей..." id="channelSearch" oninput="filterChannels()"
+                           class="w-full bg-white/5 border border-white/10 rounded-2xl py-5 px-8 outline-none focus:border-purple-500/50 transition-all text-sm backdrop-blur-xl">
+                </div>
+                <div class="flex gap-3 pills-container overflow-x-auto pb-2">
+                    <div class="pill-item active">Featured</div>
+                    <div class="pill-item">Design</div>
+                    <div class="pill-item">Development</div>
+                    <div class="pill-item">Music</div>
+                    <div class="pill-item">AI Lab</div>
+                </div>
+                <div class="flex justify-end">
+                    <a href="create_channel.html" class="bg-white text-black px-6 py-3 rounded-full font-black uppercase text-[10px] hover:bg-purple-500 hover:text-white transition duration-500" style="text-decoration:none; border:none;">+ Создать канал</a>
                 </div>
             </div>
-            <!-- Post form for owner -->
-            <div id="channelPostForm" style="display:none;" class="glass-card p-6 mb-6">
-                <h3 class="text-sm font-bold mb-4">Новая публикация</h3>
-                <textarea id="channelPostText" placeholder="Напишите что-нибудь..." class="w-full bg-white/5 border border-white/5 rounded-2xl py-3 px-5 text-sm text-white resize-none" rows="3" style="outline:none;font-family:'Inter',sans-serif;"></textarea>
-                <div class="flex justify-between items-center mt-3">
-                    <div class="flex gap-2">
-                        <button onclick="document.getElementById('channelPostFile').click()" class="text-[10px] font-bold uppercase opacity-30 hover:opacity-100 transition" style="background:none;border:none;color:#fff;cursor:pointer;">📎 Файл</button>
-                        <input type="file" id="channelPostFile" class="hidden" accept="image/*,video/*" onchange="previewChannelFile(this)">
-                    </div>
-                    <button onclick="submitChannelPost()" class="bg-white text-black px-6 py-2 rounded-full font-black uppercase text-[10px] hover:bg-purple-500 hover:text-white transition border-none cursor-pointer">Опубликовать</button>
-                </div>
-                <div id="channelFilePreview" class="mt-3" style="display:none;"></div>
-            </div>
-            <div id="channelPosts" class="glass-card p-6">
-                <p class="text-xs opacity-30 uppercase font-bold text-center py-8">Загрузка...</p>
-            </div>
         </div>
 
-        <!-- Channel List -->
-        <div id="channelList">
-            <div class="text-center py-20">
-                <div style="display:inline-block;width:30px;height:30px;border:3px solid rgba(255,255,255,0.1);border-top-color:var(--accent);border-radius:50%;animation:spin 0.8s linear infinite;"></div>
-                <p class="text-xs opacity-30 uppercase font-bold mt-4">Загрузка каналов...</p>
-            </div>
+        <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 gap-10" id="channels-grid">
         </div>
     </main>
 
     <script src="common.js"></script>
     <script>
-        let allChannels = [];
-        let myChannels = [];
-        let currentTab = 'all';
-        let currentViewChannel = null;
-        let channelPostFileData = null;
+        const defaultChannels = [
+            { name: "NEURAL_CORE", subs: "2.4M", desc: "Главный хаб новостей ИИ и нейросетей.", live: true, gradient: "linear-gradient(45deg, #4f46e5, #9333ea)" },
+            { name: "UI_DARKNESS", subs: "840k", desc: "Эстетика темных интерфейсов и премиального UX.", live: false, gradient: "linear-gradient(45deg, #1e1b4b, #312e81)" },
+            { name: "CODE_RUNNERS", subs: "1.2M", desc: "Сообщество хакеров и разработчиков систем.", live: true, gradient: "linear-gradient(45deg, #065f46, #059669)" },
+            { name: "AUDIO_VISUAL", subs: "560k", desc: "Синтез звука и генеративного искусства.", live: false, gradient: "linear-gradient(45deg, #9f1239, #e11d48)" },
+            { name: "BLOCK_STAY", subs: "310k", desc: "Децентрализация и будущее Web3 технологий.", live: false, gradient: "linear-gradient(45deg, #b45309, #f59e0b)" },
+            { name: "SPACE_X_FANS", subs: "4.5M", desc: "Марс, ракеты и будущее человечества.", live: true, gradient: "linear-gradient(45deg, #111827, #374151)" },
+            { name: "MINIMAL_LIFE", subs: "90k", desc: "Философия минимализма в коде и жизни.", live: false, gradient: "linear-gradient(45deg, #444, #000)" },
+            { name: "NEO_TOKYO", subs: "770k", desc: "Культура киберпанка и неоновая ночная жизнь.", live: true, gradient: "linear-gradient(45deg, #701a75, #4a044e)" }
+        ];
 
-        function switchTab(tab, btn) {
-            currentTab = tab;
-            document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
-            btn.classList.add('active');
-            renderChannels();
-        }
+        let allChannels = [...defaultChannels];
+        let apiChannels = [];
 
-        function searchChannels() {
-            renderChannels();
-        }
-
-        function renderChannels() {
-            const list = document.getElementById('channelList');
-            const query = (document.getElementById('channelSearch').value || '').toLowerCase();
-            const me = getUser();
-            let channels = currentTab === 'my' ? myChannels : allChannels;
-            if (query) channels = channels.filter(c => (c.name || '').toLowerCase().includes(query) || (c.description || '').toLowerCase().includes(query));
-
-            if (channels.length === 0) {
-                list.innerHTML = '<div class="text-center py-20"><p class="huge-text text-2xl opacity-20 mb-2">Нет каналов</p><p class="text-xs opacity-30 uppercase font-bold">' + (currentTab === 'my' ? 'Вы не подписаны ни на один канал' : 'Создайте первый канал!') + '</p></div>';
-                return;
-            }
-
-            list.innerHTML = '<div class="grid grid-cols-1 md:grid-cols-2 gap-4">' + channels.map(c => {
-                const avatarContent = c.avatar ? `<img src="${c.avatar}">` : '📢';
-                const isMember = myChannels.some(mc => mc.id === c.id);
-                const isOwner = me && c.owner_id === me.id;
-                let actionBtn = '';
-                if (isOwner) {
-                    actionBtn = '<span class="text-[9px] font-bold uppercase text-purple-400">Владелец</span>';
-                } else if (isMember) {
-                    actionBtn = `<button class="btn-leave" onclick="event.stopPropagation();leaveChannel(${c.id})">Отписаться</button>`;
-                } else {
-                    actionBtn = `<button class="btn-join" onclick="event.stopPropagation();joinChannel(${c.id})">Подписаться</button>`;
-                }
-                return `<div class="glass-card p-6 channel-card" onclick="openChannel(${c.id})">
-                    <div class="flex items-center gap-4">
-                        <div class="channel-avatar">${avatarContent}</div>
-                        <div class="flex-1 min-w-0">
-                            <h3 class="font-bold text-sm">${c.name}</h3>
-                            <p class="text-[10px] opacity-40 mt-1 truncate">${c.description || 'Без описания'}</p>
-                            <p class="text-[9px] opacity-20 mt-1">${c.member_count || 0} подписчиков · ${c.post_count || 0} публикаций · @${c.owner_username || '?'}</p>
-                        </div>
-                        <div class="flex-shrink-0">${actionBtn}</div>
-                    </div>
-                </div>`;
-            }).join('') + '</div>';
-        }
-
-        async function loadChannels() {
+        async function loadAPIChannels() {
             try {
-                const [allRes, myRes] = await Promise.all([
-                    fetch('/api/channels'),
-                    isLoggedIn() ? fetch('/api/channels/my/list', { headers: { 'Authorization': 'Bearer ' + getToken() } }) : Promise.resolve({ json: () => ({ channels: [] }) })
-                ]);
-                allChannels = (await allRes.json()).channels || [];
-                if (myRes.json) {
-                    const myData = await myRes.json();
-                    myChannels = myData.channels || [];
-                }
-                renderChannels();
-            } catch(e) {
-                document.getElementById('channelList').innerHTML = '<div class="text-center py-20"><p class="text-xs opacity-30">Ошибка загрузки каналов</p></div>';
-            }
-        }
-
-        async function joinChannel(id) {
-            if (!isLoggedIn()) { location.href = 'auth.html'; return; }
-            await fetch(`/api/channels/${id}/join`, { method: 'POST', headers: { 'Authorization': 'Bearer ' + getToken() } });
-            await loadChannels();
-        }
-
-        async function leaveChannel(id) {
-            await fetch(`/api/channels/${id}/leave`, { method: 'POST', headers: { 'Authorization': 'Bearer ' + getToken() } });
-            await loadChannels();
-        }
-
-        async function openChannel(id) {
-            document.getElementById('channelList').style.display = 'none';
-            document.getElementById('channelView').style.display = 'block';
-            try {
-                const res = await fetch(`/api/channels/${id}`);
+                const res = await fetch('/api/channels');
                 const data = await res.json();
-                currentViewChannel = data.channel;
-                const me = getUser();
-                const isOwner = me && currentViewChannel.owner_id === me.id;
-                const isMember = currentViewChannel.members && currentViewChannel.members.some(m => m.id === me?.id);
-
-                document.getElementById('viewChannelName').textContent = currentViewChannel.name;
-                document.getElementById('viewChannelDesc').textContent = currentViewChannel.description || 'Без описания';
-                document.getElementById('viewChannelMeta').textContent = `${currentViewChannel.member_count || 0} подписчиков · Создатель: @${currentViewChannel.owner_username}`;
-                
-                const avatarEl = document.getElementById('viewChannelAvatar');
-                avatarEl.innerHTML = currentViewChannel.avatar ? `<img src="${currentViewChannel.avatar}">` : '📢';
-
-                let actionsHtml = '';
-                if (isOwner) {
-                    actionsHtml = `<button onclick="deleteChannel(${id})" class="btn-leave">Удалить канал</button>`;
-                } else if (isMember) {
-                    actionsHtml = `<button onclick="leaveChannel(${id});closeChannelView();" class="btn-leave">Отписаться</button>`;
-                } else {
-                    actionsHtml = `<button onclick="joinChannel(${id})" class="btn-join">Подписаться</button>`;
-                }
-                document.getElementById('viewChannelActions').innerHTML = actionsHtml;
-                document.getElementById('channelPostForm').style.display = isOwner ? 'block' : 'none';
-
-                // Load posts
-                const postsRes = await fetch(`/api/channels/${id}/posts`);
-                const postsData = await postsRes.json();
-                const posts = postsData.posts || [];
-                const postsEl = document.getElementById('channelPosts');
-                if (posts.length === 0) {
-                    postsEl.innerHTML = '<p class="text-xs opacity-30 uppercase font-bold text-center py-8">Пока нет публикаций</p>';
-                } else {
-                    postsEl.innerHTML = posts.map(p => {
-                        let mediaHtml = '';
-                        if (p.file_url) {
-                            if (p.file_type === 'image' || (p.file_url && p.file_url.startsWith('data:image'))) {
-                                mediaHtml = `<img src="${p.file_url}" class="post-img">`;
-                            } else if (p.file_type === 'video' || (p.file_url && p.file_url.startsWith('data:video'))) {
-                                mediaHtml = `<video src="${p.file_url}" controls class="post-img"></video>`;
-                            }
-                        }
-                        const d = p.created_at ? new Date(p.created_at).toLocaleString('ru') : '';
-                        const av = p.author_avatar || `https://api.dicebear.com/7.x/avataaars/svg?seed=${p.author_username}`;
-                        return `<div class="channel-post">
-                            <div class="flex items-center gap-3 mb-2">
-                                <img src="${av}" class="w-8 h-8 rounded-full border border-white/10">
-                                <span class="font-bold text-sm">${p.author_name}</span>
-                                <span class="text-[9px] opacity-30">${d}</span>
-                            </div>
-                            ${p.text ? `<p class="text-sm opacity-80">${p.text}</p>` : ''}
-                            ${mediaHtml}
-                        </div>`;
-                    }).join('');
-                }
-            } catch(e) {
-                document.getElementById('channelPosts').innerHTML = '<p class="text-xs opacity-30 text-center py-8">Ошибка загрузки</p>';
-            }
+                apiChannels = (data.channels || []).map(ch => ({
+                    id: ch.id,
+                    name: ch.name,
+                    subs: ch.member_count + ' чел.',
+                    desc: ch.description || 'Канал SIAODQQ',
+                    live: false,
+                    gradient: 'linear-gradient(45deg, #4f46e5, #9333ea)',
+                    avatar: ch.avatar,
+                    fromAPI: true
+                }));
+                allChannels = [...apiChannels, ...defaultChannels];
+                renderChannels(allChannels);
+            } catch(e) {}
         }
 
-        function closeChannelView() {
-            document.getElementById('channelView').style.display = 'none';
-            document.getElementById('channelList').style.display = 'block';
-            currentViewChannel = null;
-            loadChannels();
+        function filterChannels() {
+            const q = document.getElementById('channelSearch').value.toLowerCase();
+            const filtered = allChannels.filter(ch => ch.name.toLowerCase().includes(q) || ch.desc.toLowerCase().includes(q));
+            renderChannels(filtered);
         }
 
-        function previewChannelFile(input) {
-            const preview = document.getElementById('channelFilePreview');
-            if (input.files && input.files[0]) {
-                const file = input.files[0];
-                const reader = new FileReader();
-                reader.onload = function(e) {
-                    channelPostFileData = { data: e.target.result, name: file.name, type: file.type.startsWith('video') ? 'video' : 'image' };
-                    if (channelPostFileData.type === 'image') {
-                        preview.innerHTML = `<img src="${e.target.result}" class="w-20 h-20 rounded-xl object-cover border border-white/10">`;
-                    } else {
-                        preview.innerHTML = `<p class="text-xs text-purple-400 font-bold">📹 ${file.name}</p>`;
-                    }
-                    preview.style.display = 'block';
-                };
-                reader.readAsDataURL(file);
-            }
-        }
+        function renderChannels(channels) {
+            const grid = document.getElementById('channels-grid');
+            grid.innerHTML = channels.map(ch => {
+                const link = ch.fromAPI ? `group_info.html?id=${ch.id}` : `group_info.html?name=${encodeURIComponent(ch.name)}`;
+                return `
+                <div class="reveal" onclick="location.href='${link}'">
+                    <div class="channel-card-premium">
+                        <div class="inner-glow"></div>
+                        ${ch.live ? '<div class="live-indicator"><span class="live-dot"></span>Live</div>' : ''}
+                        <div class="banner-wrapper">
+                            <div class="banner-gradient" style="background: ${ch.gradient};"></div>
+                        </div>
+                        <img src="${ch.avatar || `https://api.dicebear.com/7.x/shapes/svg?seed=${ch.name}`}" class="avatar-float" alt="avatar">
+                        <div class="p-8 pt-4 flex-grow">
+                            <h3 class="huge-text text-2xl mb-1">${ch.name}</h3>
+                            <p class="text-[10px] font-black uppercase tracking-[0.2em] text-purple-400 mb-4">${ch.subs} Subscribers</p>
+                            <p class="text-xs text-white/40 leading-relaxed font-light mb-8 h-10 line-clamp-2">${ch.desc}</p>
+                            <button class="btn-premium" onclick="event.stopPropagation(); location.href='${link}'">Explore Universe</button>
+                        </div>
+                    </div>
+                </div>
+            `}).join('');
 
-        async function submitChannelPost() {
-            if (!currentViewChannel) return;
-            const text = document.getElementById('channelPostText').value.trim();
-            if (!text && !channelPostFileData) return;
-            try {
-                await fetch(`/api/channels/${currentViewChannel.id}/posts`, {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + getToken() },
-                    body: JSON.stringify({
-                        text,
-                        file_url: channelPostFileData ? channelPostFileData.data : '',
-                        file_type: channelPostFileData ? channelPostFileData.type : 'text',
-                        file_name: channelPostFileData ? channelPostFileData.name : ''
-                    })
+            // Гlow-эффект при наведении (без 3D)
+            document.querySelectorAll('.channel-card-premium').forEach(card => {
+                card.addEventListener('mousemove', e => {
+                    const rect = card.getBoundingClientRect();
+                    const x = e.clientX - rect.left;
+                    const y = e.clientY - rect.top;
+                    card.style.setProperty('--x', `${x}px`);
+                    card.style.setProperty('--y', `${y}px`);
                 });
-                document.getElementById('channelPostText').value = '';
-                channelPostFileData = null;
-                document.getElementById('channelFilePreview').style.display = 'none';
-                document.getElementById('channelPostFile').value = '';
-                openChannel(currentViewChannel.id);
-            } catch(e) { alert('Ошибка публикации'); }
-        }
-
-        async function deleteChannel(id) {
-            if (!confirm('Удалить канал? Это действие необратимо!')) return;
-            await fetch(`/api/channels/${id}`, { method: 'DELETE', headers: { 'Authorization': 'Bearer ' + getToken() } });
-            closeChannelView();
+            });
         }
 
         document.addEventListener('DOMContentLoaded', () => {
-            loadChannels();
+            renderChannels(allChannels);
+            loadAPIChannels();
+
+            gsap.from(".reveal", { opacity: 0, y: 40, stagger: 0.1, duration: 1, ease: "power4.out" });
+
+            window.addEventListener('scroll', () => {
+                const scroll = window.pageYOffset;
+                document.getElementById('bg-text').style.transform = `translate(-50%, -50%) translateX(${scroll * 0.1}px)`;
+            });
         });
     </script>
 </body>
