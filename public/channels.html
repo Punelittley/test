@@ -12,7 +12,6 @@
         :root { --accent-main: #8b5cf6; --card-bg: rgba(255, 255, 255, 0.02); }
         body { background: #000; overflow-x: hidden; color: #fff; }
         .grain { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: url('https://grainy-gradients.vercel.app/noise.svg'); opacity: 0.04; pointer-events: none; z-index: 100; }
-        .hero-bg-text { position: fixed; top: 40%; left: 50%; transform: translate(-50%, -50%); font-size: 20vw; font-family: 'Archivo Black'; line-height: 0.8; color: rgba(255,255,255,0.02); white-space: nowrap; z-index: -1; text-transform: uppercase; letter-spacing: -0.05em; }
         .channel-card-premium { background: var(--card-bg); border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 35px; overflow: hidden; transition: border-color 0.4s; position: relative; backdrop-filter: blur(20px); height: 100%; display: flex; flex-direction: column; cursor: pointer; }
         .channel-card-premium:hover { border-color: rgba(139, 92, 246, 0.5); }
         .inner-glow { position: absolute; inset: 0; background: radial-gradient(circle at var(--x, 50%) var(--y, 50%), rgba(139, 92, 246, 0.15) 0%, transparent 60%); opacity: 0; transition: opacity 0.4s; pointer-events: none; }
@@ -29,12 +28,18 @@
         .live-indicator { position: absolute; top: 15px; right: 15px; background: #ef4444; color: #fff; padding: 4px 10px; border-radius: 10px; font-size: 9px; font-weight: 900; text-transform: uppercase; z-index: 10; display: flex; align-items: center; gap: 5px; }
         .live-dot { width: 5px; height: 5px; background: #fff; border-radius: 50%; animation: pulse 1s infinite; }
         @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.4; } }
+        .channel-tab { padding: 10px 24px; border-radius: 100px; border: 1px solid rgba(255,255,255,0.05); background: rgba(255,255,255,0.02); color: rgba(255,255,255,0.3); font-size: 11px; font-weight: 800; text-transform: uppercase; transition: 0.4s; white-space: nowrap; cursor: pointer; }
+        .channel-tab:hover { border-color: var(--accent-main); color: #fff; }
+        .channel-tab.active { background: var(--accent-main); color: #fff; border-color: var(--accent-main); box-shadow: 0 4px 20px rgba(139, 92, 246, 0.3); }
+        @media (max-width: 768px) {
+            main { padding-left: 16px !important; padding-right: 16px !important; padding-top: 100px !important; }
+            h1 { font-size: 3rem !important; }
+        }
     </style>
 </head>
 <body>
 
     <div class="grain"></div>
-    <div class="hero-bg-text" id="bg-text">SIAODQQ</div>
 
     <header class="header-float">
         <div class="header-float-inner">
@@ -44,7 +49,7 @@
         </div>
     </header>
 
-    <main class="max-w-[1500px] mx-auto pt-44 pb-20 px-8 relative z-10">
+    <main class="max-w-[1500px] mx-auto pt-44 pb-20 px-8 relative z-10" style="padding-left: 110px;">
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-20 items-end mb-24 reveal">
             <div>
                 <h2 class="text-purple-500 font-black text-xs uppercase tracking-[0.4em] mb-4">Discovery Hub</h2>
@@ -58,12 +63,19 @@
                     <input type="text" placeholder="Поиск реальностей..." id="channelSearch" oninput="filterChannels()"
                            class="w-full bg-white/5 border border-white/10 rounded-2xl py-5 px-8 outline-none focus:border-purple-500/50 transition-all text-sm backdrop-blur-xl">
                 </div>
-                <div class="flex gap-3 pills-container overflow-x-auto pb-2">
-                    <div class="pill-item active">Featured</div>
-                    <div class="pill-item">Design</div>
-                    <div class="pill-item">Development</div>
-                    <div class="pill-item">Music</div>
-                    <div class="pill-item">AI Lab</div>
+                <!-- Channel view tabs -->
+                <div class="flex gap-3 pills-container overflow-x-auto pb-2" id="channelViewTabs">
+                    <div class="channel-tab active" onclick="switchChannelView('all', this)">Все</div>
+                    <div class="channel-tab" onclick="switchChannelView('my', this)">Мои каналы</div>
+                    <div class="channel-tab" onclick="switchChannelView('subscribed', this)">Подписки</div>
+                </div>
+                <!-- Category pills -->
+                <div class="flex gap-3 pills-container overflow-x-auto pb-2" id="categoryPills">
+                    <div class="pill-item active" onclick="filterByCategory('all', this)">Featured</div>
+                    <div class="pill-item" onclick="filterByCategory('design', this)">Design</div>
+                    <div class="pill-item" onclick="filterByCategory('development', this)">Development</div>
+                    <div class="pill-item" onclick="filterByCategory('music', this)">Music</div>
+                    <div class="pill-item" onclick="filterByCategory('ai', this)">AI Lab</div>
                 </div>
                 <div class="flex justify-end">
                     <a href="create_channel.html" class="bg-white text-black px-6 py-3 rounded-full font-black uppercase text-[10px] hover:bg-purple-500 hover:text-white transition duration-500" style="text-decoration:none; border:none;">+ Создать канал</a>
@@ -72,6 +84,12 @@
         </div>
 
         <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 gap-10" id="channels-grid">
+        </div>
+
+        <!-- Empty state for my/subscribed -->
+        <div id="emptyState" style="display:none;" class="text-center py-20">
+            <p class="text-white/20 uppercase font-black tracking-widest text-sm mb-4">Каналов пока нет</p>
+            <a href="create_channel.html" class="text-purple-400 text-xs font-bold uppercase hover:text-white transition" style="text-decoration:none;">Создать канал →</a>
         </div>
     </main>
 
@@ -90,6 +108,8 @@
 
         let allChannels = [...defaultChannels];
         let apiChannels = [];
+        let myChannels = [];
+        let currentView = 'all';
 
         async function loadAPIChannels() {
             try {
@@ -103,16 +123,103 @@
                     live: false,
                     gradient: 'linear-gradient(45deg, #4f46e5, #9333ea)',
                     avatar: ch.avatar,
-                    fromAPI: true
+                    fromAPI: true,
+                    owner_id: ch.owner_id
                 }));
                 allChannels = [...apiChannels, ...defaultChannels];
-                renderChannels(allChannels);
+                if (currentView === 'all') renderChannels(allChannels);
             } catch(e) {}
+        }
+
+        async function loadMyChannels() {
+            if (!isLoggedIn()) {
+                myChannels = [];
+                return;
+            }
+            try {
+                const res = await fetch('/api/channels/my/list', { headers: { 'Authorization': 'Bearer ' + getToken() } });
+                const data = await res.json();
+                myChannels = (data.channels || []).map(ch => ({
+                    id: ch.id,
+                    name: ch.name,
+                    subs: ch.member_count + ' чел.',
+                    desc: ch.description || 'Канал SIAODQQ',
+                    live: false,
+                    gradient: 'linear-gradient(45deg, #4f46e5, #9333ea)',
+                    avatar: ch.avatar,
+                    fromAPI: true,
+                    owner_id: ch.owner_id
+                }));
+            } catch(e) { myChannels = []; }
+        }
+
+        function switchChannelView(view, el) {
+            currentView = view;
+            document.querySelectorAll('.channel-tab').forEach(t => t.classList.remove('active'));
+            el.classList.add('active');
+
+            const grid = document.getElementById('channels-grid');
+            const empty = document.getElementById('emptyState');
+            const catPills = document.getElementById('categoryPills');
+
+            if (view === 'all') {
+                catPills.style.display = 'flex';
+                empty.style.display = 'none';
+                renderChannels(allChannels);
+            } else if (view === 'my') {
+                catPills.style.display = 'none';
+                if (!isLoggedIn()) {
+                    grid.innerHTML = '';
+                    empty.style.display = 'block';
+                    empty.querySelector('p').textContent = 'Войдите, чтобы увидеть свои каналы';
+                    return;
+                }
+                const me = getUser();
+                const owned = myChannels.filter(ch => ch.owner_id === me?.id);
+                if (owned.length === 0) {
+                    grid.innerHTML = '';
+                    empty.style.display = 'block';
+                    empty.querySelector('p').textContent = 'У вас пока нет каналов';
+                } else {
+                    empty.style.display = 'none';
+                    renderChannels(owned);
+                }
+            } else if (view === 'subscribed') {
+                catPills.style.display = 'none';
+                if (!isLoggedIn()) {
+                    grid.innerHTML = '';
+                    empty.style.display = 'block';
+                    empty.querySelector('p').textContent = 'Войдите, чтобы увидеть подписки';
+                    return;
+                }
+                const me = getUser();
+                const subscribed = myChannels.filter(ch => ch.owner_id !== me?.id);
+                if (subscribed.length === 0) {
+                    grid.innerHTML = '';
+                    empty.style.display = 'block';
+                    empty.querySelector('p').textContent = 'Вы ещё не подписаны ни на один канал';
+                } else {
+                    empty.style.display = 'none';
+                    renderChannels(subscribed);
+                }
+            }
+        }
+
+        function filterByCategory(cat, el) {
+            document.querySelectorAll('.pill-item').forEach(p => p.classList.remove('active'));
+            el.classList.add('active');
+            if (cat === 'all') {
+                renderChannels(allChannels);
+            } else {
+                const filtered = allChannels.filter(ch => ch.desc.toLowerCase().includes(cat) || ch.name.toLowerCase().includes(cat));
+                renderChannels(filtered.length > 0 ? filtered : allChannels);
+            }
         }
 
         function filterChannels() {
             const q = document.getElementById('channelSearch').value.toLowerCase();
-            const filtered = allChannels.filter(ch => ch.name.toLowerCase().includes(q) || ch.desc.toLowerCase().includes(q));
+            let source = currentView === 'all' ? allChannels : myChannels;
+            const filtered = source.filter(ch => ch.name.toLowerCase().includes(q) || ch.desc.toLowerCase().includes(q));
             renderChannels(filtered);
         }
 
@@ -139,7 +246,6 @@
                 </div>
             `}).join('');
 
-            // Гlow-эффект при наведении (без 3D)
             document.querySelectorAll('.channel-card-premium').forEach(card => {
                 card.addEventListener('mousemove', e => {
                     const rect = card.getBoundingClientRect();
@@ -151,16 +257,11 @@
             });
         }
 
-        document.addEventListener('DOMContentLoaded', () => {
+        document.addEventListener('DOMContentLoaded', async () => {
             renderChannels(allChannels);
-            loadAPIChannels();
+            await Promise.all([loadAPIChannels(), loadMyChannels()]);
 
             gsap.from(".reveal", { opacity: 0, y: 40, stagger: 0.1, duration: 1, ease: "power4.out" });
-
-            window.addEventListener('scroll', () => {
-                const scroll = window.pageYOffset;
-                document.getElementById('bg-text').style.transform = `translate(-50%, -50%) translateX(${scroll * 0.1}px)`;
-            });
         });
     </script>
 </body>

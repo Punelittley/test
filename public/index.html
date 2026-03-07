@@ -8,22 +8,29 @@
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="stylesheet" href="common-styles.css">
     <style>
-        .bg-glow { position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; }
-        .blob { position: absolute; width: 600px; height: 600px; background: radial-gradient(circle, rgba(139, 92, 246, 0.1) 0%, transparent 70%); border-radius: 50%; filter: blur(80px); }
-        .post-img { width: 100%; height: 450px; object-fit: cover; border-radius: 24px; filter: brightness(0.9); }
-        .post-create-area textarea { background: transparent; border: none; width: 100%; resize: none; color: #fff; font-size: 16px; outline: none; font-family: 'Inter', sans-serif; }
+        .bg-glow {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            z-index: 0; pointer-events: none;
+        }
+        .blob {
+            position: absolute; width: 600px; height: 600px;
+            background: radial-gradient(circle, rgba(139, 92, 246, 0.1) 0%, transparent 70%);
+            border-radius: 50%; filter: blur(80px);
+        }
+        .post-img {
+            width: 100%; height: 450px; object-fit: cover;
+            border-radius: 24px; filter: brightness(0.9);
+        }
+        .post-create-area textarea {
+            background: transparent; border: none; width: 100%; resize: none; color: #fff;
+            font-size: 16px; outline: none; font-family: 'Inter', sans-serif;
+        }
         .post-create-area textarea::placeholder { color: rgba(255,255,255,0.2); }
-        .interact-btn { display: flex; align-items: center; gap: 8px; color: rgba(255,255,255,0.3); font-size: 12px; font-weight: 700; transition: 0.3s; cursor: pointer; background: none; border: none; }
-        .interact-btn:hover, .interact-btn.active { color: #fff; }
-        .interact-btn.active svg { fill: #ef4444; stroke: #ef4444; }
-        .comment-section { margin-top: 20px; padding-top: 20px; border-top: 1px solid rgba(255,255,255,0.05); }
-        .comment-item { display: flex; gap: 12px; margin-bottom: 16px; }
-        .comment-avatar { width: 32px; height: 32px; border-radius: 10px; background: #222; overflow: hidden; flex-shrink: 0; }
-        .comment-avatar img { width: 100%; height: 100%; object-fit: cover; }
-        .comment-input-wrapper { display: flex; gap: 12px; background: rgba(255,255,255,0.03); padding: 12px; border-radius: 20px; border: 1px solid rgba(255,255,255,0.08); margin-bottom: 20px; }
-        .comment-input-wrapper input { background: transparent; border: none; outline: none; color: #fff; font-size: 13px; width: 100%; font-family: 'Inter', sans-serif; }
-        .btn-send-comment { color: var(--accent); cursor: pointer; transition: 0.3s; background: none; border: none; }
-        .btn-send-comment:hover { transform: scale(1.1); }
+        .story-avatar { width: 70px; height: 70px; border-radius: 50%; padding: 3px; background: linear-gradient(45deg, var(--accent), #3b82f6); cursor: pointer; transition: 0.3s; flex-shrink: 0; }
+        .story-avatar:hover { transform: scale(1.1); }
+        .story-avatar img { width: 100%; height: 100%; border-radius: 50%; border: 3px solid #000; object-fit: cover; }
+        .trending-tag { padding: 8px 18px; border-radius: 100px; font-size: 10px; font-weight: 800; text-transform: uppercase; background: rgba(255,255,255,0.03); border: 1px solid var(--border); color: rgba(255,255,255,0.4); cursor: pointer; transition: 0.3s; }
+        .trending-tag:hover { border-color: var(--accent); color: #fff; }
     </style>
 </head>
 <body>
@@ -37,14 +44,83 @@
     </header>
 
     <div class="bg-glow">
-        <div class="blob" id="blob-1" style="top: -10%; left: -10%;"></div>
-        <div class="blob" id="blob-2" style="bottom: 10%; right: 10%; background: radial-gradient(circle, rgba(59, 130, 246, 0.07) 0%, transparent 70%);"></div>
+        <div class="blob" style="top: -10%; left: -10%;"></div>
+        <div class="blob" style="bottom: 10%; right: 10%; background: radial-gradient(circle, rgba(59, 130, 246, 0.07) 0%, transparent 70%);"></div>
     </div>
 
-    <main class="max-w-[1400px] mx-auto pt-24 px-10 pb-20 relative z-10 grid grid-cols-1 xl:grid-cols-[300px_700px_300px] gap-8 justify-center">
-        <div class="hidden xl:block"></div>
+    <main class="max-w-[1600px] mx-auto pt-24 px-10 pb-20 relative z-10 grid grid-cols-1 xl:grid-cols-[300px_1fr_300px] gap-8" style="padding-left: 110px;">
+        
+        <!-- Left Sidebar -->
+        <aside class="hidden xl:block space-y-6 sticky top-28" style="align-self:start;">
+            <div class="glass p-6">
+                <h4 class="text-[10px] font-black uppercase tracking-[0.2em] mb-6 opacity-30">Навигация</h4>
+                <div class="space-y-3">
+                    <a href="index.html" class="flex items-center gap-3 text-sm font-bold text-purple-400 hover:text-white transition" style="text-decoration:none;">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"></path></svg>
+                        Лента
+                    </a>
+                    <a href="friends.html" class="flex items-center gap-3 text-sm font-bold opacity-40 hover:opacity-100 transition" style="text-decoration:none;color:#fff;">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
+                        Друзья
+                    </a>
+                    <a href="music.html" class="flex items-center gap-3 text-sm font-bold opacity-40 hover:opacity-100 transition" style="text-decoration:none;color:#fff;">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-width="2" d="M9 19V6l12-3v13M9 19c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zm12-3c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2z"></path></svg>
+                        Музыка
+                    </a>
+                    <a href="users.html" class="flex items-center gap-3 text-sm font-bold opacity-40 hover:opacity-100 transition" style="text-decoration:none;color:#fff;">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"></path></svg>
+                        Люди
+                    </a>
+                </div>
+            </div>
+            <div class="glass p-6">
+                <h4 class="text-[10px] font-black uppercase tracking-[0.2em] mb-6 opacity-30">Тренды</h4>
+                <div class="flex flex-wrap gap-2">
+                    <span class="trending-tag">#SIAODQQ</span>
+                    <span class="trending-tag">#Design</span>
+                    <span class="trending-tag">#Neural</span>
+                    <span class="trending-tag">#Future</span>
+                    <span class="trending-tag">#Code</span>
+                </div>
+            </div>
+        </aside>
 
+        <!-- Main Feed -->
         <div class="space-y-8">
+            <!-- Stories -->
+            <div class="glass p-6">
+                <div class="flex gap-5 overflow-x-auto pb-2" id="storiesRow">
+                    <div class="flex flex-col items-center gap-2 flex-shrink-0">
+                        <div class="story-avatar" style="background: rgba(255,255,255,0.1); border: 2px dashed rgba(255,255,255,0.2);">
+                            <div class="w-full h-full rounded-full bg-black/50 flex items-center justify-center">
+                                <svg class="w-6 h-6 opacity-40" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-width="2" d="M12 4v16m8-8H4"></path></svg>
+                            </div>
+                        </div>
+                        <span class="text-[9px] font-bold opacity-30 uppercase">Ваша</span>
+                    </div>
+                    <div class="flex flex-col items-center gap-2 flex-shrink-0">
+                        <div class="story-avatar"><img src="https://api.dicebear.com/7.x/avataaars/svg?seed=Elena"></div>
+                        <span class="text-[9px] font-bold opacity-50">Елена</span>
+                    </div>
+                    <div class="flex flex-col items-center gap-2 flex-shrink-0">
+                        <div class="story-avatar"><img src="https://api.dicebear.com/7.x/avataaars/svg?seed=Max"></div>
+                        <span class="text-[9px] font-bold opacity-50">Макс</span>
+                    </div>
+                    <div class="flex flex-col items-center gap-2 flex-shrink-0">
+                        <div class="story-avatar"><img src="https://api.dicebear.com/7.x/avataaars/svg?seed=Anna"></div>
+                        <span class="text-[9px] font-bold opacity-50">Анна</span>
+                    </div>
+                    <div class="flex flex-col items-center gap-2 flex-shrink-0">
+                        <div class="story-avatar"><img src="https://api.dicebear.com/7.x/avataaars/svg?seed=Dmitry"></div>
+                        <span class="text-[9px] font-bold opacity-50">Дмитрий</span>
+                    </div>
+                    <div class="flex flex-col items-center gap-2 flex-shrink-0">
+                        <div class="story-avatar"><img src="https://api.dicebear.com/7.x/avataaars/svg?seed=Sophia"></div>
+                        <span class="text-[9px] font-bold opacity-50">София</span>
+                    </div>
+                </div>
+            </div>
+
             <!-- Создание поста -->
             <div class="glass p-8 post-create-area" id="postCreateArea" style="display:none;">
                 <div class="flex gap-5">
@@ -66,10 +142,11 @@
             </div>
         </div>
 
-        <aside class="hidden xl:block">
-            <div class="glass p-6 sticky top-28">
+        <!-- Right Sidebar -->
+        <aside class="hidden xl:block space-y-6 sticky top-28" style="align-self:start;">
+            <div class="glass p-6">
                 <h4 class="text-[10px] font-black uppercase tracking-[0.2em] mb-8 opacity-30">Сейчас в сети</h4>
-                <div class="space-y-6">
+                <div class="space-y-6" id="onlineUsers">
                     <div class="flex items-center gap-4 group cursor-pointer">
                         <div class="relative">
                             <div class="w-10 h-10 rounded-xl bg-neutral-800 overflow-hidden">
@@ -82,15 +159,51 @@
                             <p class="text-[10px] opacity-20 uppercase font-black tracking-tighter">Дизайнер</p>
                         </div>
                     </div>
+                    <div class="flex items-center gap-4 group cursor-pointer">
+                        <div class="relative">
+                            <div class="w-10 h-10 rounded-xl bg-neutral-800 overflow-hidden">
+                                <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=Max" alt="User">
+                            </div>
+                            <div class="absolute -bottom-1 -right-1 w-3.5 h-3.5 bg-green-500 border-[3px] border-[#030303] rounded-full"></div>
+                        </div>
+                        <div>
+                            <p class="text-[13px] font-bold group-hover:text-purple-400 transition">Макс_Код</p>
+                            <p class="text-[10px] opacity-20 uppercase font-black tracking-tighter">Разработчик</p>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-4 group cursor-pointer">
+                        <div class="relative">
+                            <div class="w-10 h-10 rounded-xl bg-neutral-800 overflow-hidden">
+                                <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=Anna" alt="User">
+                            </div>
+                            <div class="absolute -bottom-1 -right-1 w-3.5 h-3.5 bg-green-500 border-[3px] border-[#030303] rounded-full"></div>
+                        </div>
+                        <div>
+                            <p class="text-[13px] font-bold group-hover:text-purple-400 transition">Анна_Арт</p>
+                            <p class="text-[10px] opacity-20 uppercase font-black tracking-tighter">Художник</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="glass p-6">
+                <h4 class="text-[10px] font-black uppercase tracking-[0.2em] mb-6 opacity-30">Рекомендуем</h4>
+                <div class="space-y-4" id="suggestedUsers">
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 rounded-xl bg-neutral-800 overflow-hidden"><img src="https://api.dicebear.com/7.x/avataaars/svg?seed=Dmitry" class="w-full h-full object-cover"></div>
+                        <div class="flex-1 min-w-0"><p class="text-[12px] font-bold truncate">Дмитрий_Про</p><p class="text-[9px] opacity-20 uppercase font-black">Фотограф</p></div>
+                        <button class="text-[8px] font-black uppercase px-3 py-1 rounded-full bg-white/5 border border-white/10 hover:border-purple-500 transition" style="color:#fff;cursor:pointer;">+ Друг</button>
+                    </div>
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 rounded-xl bg-neutral-800 overflow-hidden"><img src="https://api.dicebear.com/7.x/avataaars/svg?seed=Sophia" class="w-full h-full object-cover"></div>
+                        <div class="flex-1 min-w-0"><p class="text-[12px] font-bold truncate">София_Мьюзик</p><p class="text-[9px] opacity-20 uppercase font-black">Музыкант</p></div>
+                        <button class="text-[8px] font-black uppercase px-3 py-1 rounded-full bg-white/5 border border-white/10 hover:border-purple-500 transition" style="color:#fff;cursor:pointer;">+ Друг</button>
+                    </div>
                 </div>
             </div>
         </aside>
     </main>
 
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
     <script src="common.js"></script>
-
     <script>
         function getTimeAgo(dateStr) {
             const now = new Date();
@@ -122,10 +235,7 @@
 
         async function loadFeed() {
             try {
-                const headers = {};
-                const token = getToken();
-                if (token) headers['Authorization'] = 'Bearer ' + token;
-                const res = await fetch('/api/posts', { headers });
+                const res = await fetch('/api/posts');
                 const data = await res.json();
                 renderFeedPosts(data.posts || []);
             } catch(e) {
@@ -140,7 +250,7 @@
                                 </div>
                             </div>
                         </div>
-                        <p class="text-[18px] leading-relaxed mb-8 text-white/90">SIAODQQ задает новый стандарт взаимодействия.</p>
+                        <p class="text-[18px] leading-relaxed mb-8 text-white/90">SIAODQQ задает новый стандарт взаимодействия. Мы создаем пространство, где дизайн — это способ мыслить.</p>
                         <img src="https://images.unsplash.com/photo-1614850523296-d8c1af93d400?w=1200" class="post-img" alt="Post">
                     </div>
                 `;
@@ -155,17 +265,6 @@
             }
             container.innerHTML = posts.map(post => {
                 const avatarSrc = post.author_avatar || `https://api.dicebear.com/7.x/avataaars/svg?seed=${post.author_username}`;
-                const commentsHtml = (post.comments || []).map(c => {
-                    const cAv = c.user_avatar || `https://api.dicebear.com/7.x/avataaars/svg?seed=${c.user_username}`;
-                    return `<div class="comment-item">
-                        <div class="comment-avatar"><img src="${cAv}"></div>
-                        <div>
-                            <p class="text-[11px] font-black uppercase text-purple-400">${escapeHtml(c.user_name)}</p>
-                            <p class="text-xs text-white/60">${escapeHtml(c.text)}</p>
-                        </div>
-                    </div>`;
-                }).join('');
-
                 return `
                     <div class="glass p-8 mb-8">
                         <div class="flex items-center justify-between mb-6">
@@ -174,67 +273,15 @@
                                     <img src="${avatarSrc}" class="w-full h-full object-cover">
                                 </div>
                                 <div>
-                                    <p class="font-bold text-[16px] cursor-pointer hover:text-purple-400 transition" onclick="location.href='profile_user.html?user=${encodeURIComponent(post.author_username)}'">${escapeHtml(post.author_name)}</p>
+                                    <p class="font-bold text-[16px] cursor-pointer hover:text-purple-400 transition" onclick="location.href='profile_user.html?user=${encodeURIComponent(post.author_username)}'">${post.author_name}</p>
                                     <p class="text-[10px] opacity-30 font-bold uppercase tracking-widest">${getTimeAgo(post.created_at)}</p>
                                 </div>
                             </div>
                         </div>
                         <p class="text-[18px] leading-relaxed text-white/90">${escapeHtml(post.text)}</p>
-                        
-                        <div class="flex gap-6 mt-6 pt-6 border-t border-white/5">
-                            <button class="interact-btn ${post.is_liked ? 'active' : ''}" onclick="toggleLike(${post.id}, this)">
-                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"></path></svg>
-                                <span class="like-count">${post.likes_count || 0}</span>
-                            </button>
-                            <div class="interact-btn">
-                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"></path></svg>
-                                <span>${post.comments_count || 0}</span>
-                            </div>
-                        </div>
-
-                        <div class="comment-section">
-                            <div class="comment-input-wrapper" ${!isLoggedIn() ? 'style="display:none"' : ''}>
-                                <input type="text" id="comment-input-${post.id}" placeholder="Написать комментарий..." onkeydown="if(event.key==='Enter')addComment(${post.id})">
-                                <button class="btn-send-comment" onclick="addComment(${post.id})">
-                                    <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20"><path d="M10.894 2.553a1 1 0 00-1.788 0l-7 14a1 1 0 001.169 1.409l5-1.429A1 1 0 009 15.571V11a1 1 0 112 0v4.571a1 1 0 00.725.962l5 1.428a1 1 0 001.17-1.408l-7-14z"></path></svg>
-                                </button>
-                            </div>
-                            <div id="comments-${post.id}">${commentsHtml}</div>
-                        </div>
                     </div>
                 `;
             }).join('');
-        }
-
-        async function toggleLike(postId, btn) {
-            if (!isLoggedIn()) { location.href = 'auth.html'; return; }
-            try {
-                const res = await fetch('/api/posts/' + postId + '/like', {
-                    method: 'POST',
-                    headers: { 'Authorization': 'Bearer ' + getToken() }
-                });
-                const data = await res.json();
-                btn.classList.toggle('active', data.liked);
-                btn.querySelector('.like-count').textContent = data.likes_count;
-            } catch(e) {}
-        }
-
-        async function addComment(postId) {
-            if (!isLoggedIn()) { location.href = 'auth.html'; return; }
-            const input = document.getElementById('comment-input-' + postId);
-            const text = input.value.trim();
-            if (!text) return;
-            try {
-                const res = await fetch('/api/posts/' + postId + '/comments', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + getToken() },
-                    body: JSON.stringify({ text })
-                });
-                if (res.ok) {
-                    input.value = '';
-                    loadFeed();
-                }
-            } catch(e) {}
         }
 
         async function createFeedPost() {
@@ -255,23 +302,6 @@
                 console.error('Ошибка создания поста');
             }
         }
-
-        const blob1 = document.getElementById('blob-1');
-        const blob2 = document.getElementById('blob-2');
-        window.addEventListener('mousemove', (e) => {
-            const x = (e.clientX / window.innerWidth - 0.5) * 60;
-            const y = (e.clientY / window.innerHeight - 0.5) * 60;
-            gsap.to(blob1, { x: x, y: y, duration: 2, ease: "power2.out" });
-            gsap.to(blob2, { x: -x, y: -y, duration: 2, ease: "power2.out" });
-        });
-
-        gsap.registerPlugin(ScrollTrigger);
-        gsap.utils.toArray(".glass").forEach((card) => {
-            gsap.from(card, {
-                opacity: 0, y: 40, duration: 1,
-                scrollTrigger: { trigger: card, start: "top 95%" }
-            });
-        });
     </script>
 </body>
 </html>

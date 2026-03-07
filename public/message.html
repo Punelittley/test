@@ -90,6 +90,7 @@
             position: absolute; bottom: 120px; right: 30px; z-index: 10;
             width: 180px; height: 135px; border-radius: 20px; overflow: hidden;
             border: 2px solid rgba(255,255,255,0.2); box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+            cursor: move;
         }
         .call-fullscreen .local-video-pip video { width: 100%; height: 100%; object-fit: cover; transform: scaleX(-1); }
         .call-fullscreen .call-info-overlay { position: relative; z-index: 5; text-align: center; }
@@ -115,6 +116,24 @@
         .sidebar-tab { flex: 1; text-align: center; padding: 8px; font-size: 10px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em; cursor: pointer; border-radius: 12px; transition: 0.3s; color: rgba(255,255,255,0.3); }
         .sidebar-tab:hover { color: rgba(255,255,255,0.6); }
         .sidebar-tab.active { background: var(--accent); color: #fff; }
+
+        /* Mobile responsive for messages */
+        @media (max-width: 768px) {
+            .chat-sidebar { width: 100%; position: absolute; inset: 0; z-index: 20; }
+            .chat-sidebar.hidden-mobile { display: none; }
+            .main-chat { width: 100%; }
+            main { margin-left: 0 !important; margin-right: 0 !important; border-radius: 0 !important; height: 100vh !important; margin-top: 0 !important; margin-bottom: 0 !important; }
+            .header-float { display: none; }
+            .chat-top-bar { padding: 12px 16px; }
+            .chat-top-bar .mobile-back-btn { display: flex !important; }
+            .message-flow { padding: 16px; }
+            .input-area { margin: 10px 12px; }
+            .msg-bubble { max-width: 80%; }
+            .call-fullscreen .local-video-pip { width: 120px; height: 90px; bottom: 100px; right: 16px; }
+            .call-fullscreen .call-controls { padding: 12px 20px; gap: 10px; }
+            .call-fullscreen .call-controls .ctrl-btn { width: 48px; height: 48px; }
+        }
+        .mobile-back-btn { display: none !important; background: none; border: none; color: #fff; cursor: pointer; padding: 8px; }
     </style>
 </head>
 <body class="h-screen">
@@ -149,7 +168,7 @@
 
     <main class="flex rounded-[40px] overflow-hidden border border-white/5 bg-black/20 backdrop-blur-md" style="height: calc(100vh - 80px); margin-top: 64px; margin-left: 100px; margin-right: 16px; margin-bottom: 16px;">
 
-        <aside class="chat-sidebar">
+        <aside class="chat-sidebar" id="chatSidebar">
             <div class="p-6">
                 <div class="flex justify-between items-center mb-6">
                     <h2 class="huge-text text-2xl">NEURAL<br><span class="text-transparent" style="-webkit-text-stroke: 1px white;">NODES</span></h2>
@@ -157,7 +176,6 @@
                         <svg class="w-5 h-5 group-hover:scale-110 transition" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-width="2" d="M12 4v16m8-8H4"></path></svg>
                     </button>
                 </div>
-                <!-- Sidebar tabs: Чаты / Каналы -->
                 <div class="sidebar-tabs">
                     <div class="sidebar-tab active" id="tabChats" onclick="switchSidebarTab('chats')">Чаты</div>
                     <div class="sidebar-tab" id="tabChannels" onclick="switchSidebarTab('channels')">Каналы</div>
@@ -180,6 +198,9 @@
 
             <header class="chat-top-bar" id="chatTopBar" style="display:none;">
                 <div class="flex items-center gap-4">
+                    <button class="mobile-back-btn" onclick="showSidebar()">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-width="2" d="M15 19l-7-7 7-7"></path></svg>
+                    </button>
                     <h3 class="font-bold" id="chatTitle">—</h3>
                 </div>
                 <div class="flex gap-3">
@@ -209,7 +230,6 @@
                 <input type="text" id="msgInput" placeholder="Напишите сообщение..." class="input-field-msg" onkeydown="if(event.key==='Enter')sendMessage()">
                 <button class="bg-purple-500 px-8 py-3 rounded-full font-black text-[10px] uppercase shadow-lg border-none text-white cursor-pointer" onclick="sendMessage()">Broadcast</button>
             </div>
-            <!-- Attachment preview -->
             <div id="attachPreview" style="display:none; margin: 0 30px 10px 30px;"></div>
         </section>
     </main>
@@ -302,9 +322,26 @@
         let ringtoneAudio = null;
         let currentSidebarTab = 'chats';
         let sidebarChannels = [];
+        let pendingAttachment = null;
 
-        // Pending attachment
-        let pendingAttachment = null; // { type: 'image'|'video'|'file', data: base64, name: string, mimeType: string }
+        const ICE_SERVERS = [
+            { urls: 'stun:stun.l.google.com:19302' },
+            { urls: 'stun:stun1.l.google.com:19302' },
+            { urls: 'stun:stun2.l.google.com:19302' },
+            { urls: 'stun:stun3.l.google.com:19302' },
+            { urls: 'stun:stun4.l.google.com:19302' }
+        ];
+
+        // ======= MOBILE SIDEBAR TOGGLE =======
+        function showSidebar() {
+            document.getElementById('chatSidebar').classList.remove('hidden-mobile');
+            document.getElementById('mainChatArea').style.display = 'none';
+        }
+        function hideSidebar() {
+            document.getElementById('chatSidebar').classList.add('hidden-mobile');
+            document.getElementById('mainChatArea').style.display = '';
+        }
+        function isMobile() { return window.innerWidth <= 768; }
 
         // ======= SIDEBAR TABS =======
         function switchSidebarTab(tab) {
@@ -337,7 +374,7 @@
                 return;
             }
             list.innerHTML = sidebarChannels.map(c => {
-                return `<div class="chat-card" onclick="location.href='channels.html'" data-name="${(c.name||'').toLowerCase()}">
+                return `<div class="chat-card" onclick="location.href='group_info.html?id=${c.id}'" data-name="${(c.name||'').toLowerCase()}">
                     <div style="width:56px;height:56px;border-radius:50%;background:linear-gradient(135deg,var(--accent),#3b82f6);display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0;">${c.avatar ? `<img src="${c.avatar}" style="width:100%;height:100%;object-fit:cover;border-radius:50%;">` : '📢'}</div>
                     <div class="flex-1 min-w-0">
                         <span class="font-bold text-sm truncate block">${c.name}</span>
@@ -402,7 +439,6 @@
             document.getElementById('fileInput').value = '';
         }
 
-        // Close attach menu when clicking outside
         document.addEventListener('click', function(e) {
             const menu = document.getElementById('attachMenu');
             const btn = e.target.closest('.attach-btn');
@@ -492,6 +528,16 @@
                     }
                 });
                 socket.on('call_ended', () => { endCall(true); });
+                // Screen share signaling
+                socket.on('screen_share_started', (data) => {
+                    // Remote user started screen sharing - UI hint
+                    document.getElementById('callStatus').textContent = 'Демонстрация экрана';
+                    document.getElementById('callStatus').style.color = '#3b82f6';
+                });
+                socket.on('screen_share_stopped', (data) => {
+                    document.getElementById('callStatus').textContent = 'Подключено';
+                    document.getElementById('callStatus').style.color = '#10b981';
+                });
             } catch(e) {
                 console.warn('Socket.io не доступен');
                 loadConversations().then(() => {
@@ -592,6 +638,9 @@
             document.getElementById('chatFlow').style.display = 'flex';
             document.getElementById('inputArea').style.display = 'flex';
             
+            // On mobile, hide sidebar and show chat
+            if (isMobile()) hideSidebar();
+            
             const conv = conversations.find(c => c.id === convId);
             const me = getUser();
             let title = conv?.name || 'Беседа';
@@ -660,7 +709,6 @@
             const me = getUser();
 
             if (pendingAttachment) {
-                // Send attachment message
                 const msgType = pendingAttachment.type;
                 const tempMsg = {
                     id: 'temp_' + Date.now(),
@@ -689,7 +737,6 @@
                 } catch(e) { console.error('Ошибка отправки файла'); }
                 clearAttachment();
             } else {
-                // Send text message
                 appendMessage({ id: 'temp_' + Date.now(), sender_id: me?.id, sender_name: me?.name, text, type: 'text', conversation_id: activeConvId });
                 input.value = '';
                 try {
@@ -750,6 +797,68 @@
 
         // =========== CALLING (WebRTC) ===========
 
+        function createPeerConnection() {
+            const pc = new RTCPeerConnection({ iceServers: ICE_SERVERS });
+            
+            pc.ontrack = (event) => {
+                const stream = event.streams[0];
+                const track = event.track;
+                
+                if (track.kind === 'video') {
+                    document.getElementById('remoteVideo').srcObject = stream;
+                    document.getElementById('remoteVideoWrap').style.display = 'block';
+                    // Hide avatar overlay when we have remote video
+                    document.getElementById('callInfoOverlay').style.display = 'none';
+                }
+                if (track.kind === 'audio') {
+                    // Ensure audio plays
+                    const remoteVid = document.getElementById('remoteVideo');
+                    if (!remoteVid.srcObject) {
+                        remoteVid.srcObject = stream;
+                    }
+                }
+            };
+            
+            pc.onicecandidate = (event) => {
+                if (event.candidate && socket) {
+                    socket.emit('ice_candidate', { targetUserId: currentCallTargetId, candidate: event.candidate });
+                }
+            };
+            
+            pc.oniceconnectionstatechange = () => {
+                const state = pc.iceConnectionState;
+                if (state === 'connected' || state === 'completed') {
+                    document.getElementById('callStatus').textContent = 'Подключено';
+                    document.getElementById('callStatus').style.color = '#10b981';
+                } else if (state === 'disconnected') {
+                    document.getElementById('callStatus').textContent = 'Переподключение...';
+                    document.getElementById('callStatus').style.color = '#f59e0b';
+                } else if (state === 'failed') {
+                    document.getElementById('callStatus').textContent = 'Соединение потеряно';
+                    document.getElementById('callStatus').style.color = '#ef4444';
+                }
+            };
+
+            pc.onnegotiationneeded = async () => {
+                // Handle renegotiation for screen sharing
+                if (pc.signalingState === 'stable' && currentCallTargetId && socket) {
+                    try {
+                        const offer = await pc.createOffer();
+                        await pc.setLocalDescription(offer);
+                        socket.emit('call_user', { 
+                            targetUserId: currentCallTargetId, 
+                            offer: pc.localDescription, 
+                            callerName: getUser()?.name, 
+                            callType: currentCallType,
+                            renegotiate: true
+                        });
+                    } catch(e) { console.error('Renegotiation error:', e); }
+                }
+            };
+            
+            return pc;
+        }
+
         function showCallUI(name, avatarUrl, type) {
             const fs = document.getElementById('callFullscreen');
             document.getElementById('callName').textContent = name;
@@ -758,6 +867,7 @@
             document.getElementById('callStatus').style.color = '';
             document.getElementById('callTimer').textContent = '00:00';
             document.getElementById('callInfoOverlay').style.display = '';
+            document.getElementById('remoteVideoWrap').style.display = 'none';
             fs.classList.add('active');
         }
 
@@ -779,34 +889,11 @@
                     document.getElementById('localVideo').srcObject = localStream;
                     document.getElementById('localVideoPip').style.display = 'block';
                     isVideoOn = true;
+                    document.getElementById('videoBtnCall').classList.add('active');
                 }
-                peerConnection = new RTCPeerConnection({
-                    iceServers: [
-                        { urls: 'stun:stun.l.google.com:19302' },
-                        { urls: 'stun:stun1.l.google.com:19302' },
-                        { urls: 'stun:stun2.l.google.com:19302' }
-                    ]
-                });
+                peerConnection = createPeerConnection();
                 localStream.getTracks().forEach(track => peerConnection.addTrack(track, localStream));
-                peerConnection.ontrack = (event) => {
-                    document.getElementById('remoteVideo').srcObject = event.streams[0];
-                    if (currentCallType === 'video') {
-                        document.getElementById('remoteVideoWrap').style.display = 'block';
-                        document.getElementById('callInfoOverlay').style.display = 'none';
-                    }
-                };
-                peerConnection.onicecandidate = (event) => {
-                    if (event.candidate && socket) socket.emit('ice_candidate', { targetUserId: currentCallTargetId, candidate: event.candidate });
-                };
-                peerConnection.oniceconnectionstatechange = () => {
-                    if (peerConnection.iceConnectionState === 'connected') {
-                        document.getElementById('callStatus').textContent = 'Подключено';
-                        document.getElementById('callStatus').style.color = '#10b981';
-                    } else if (peerConnection.iceConnectionState === 'disconnected' || peerConnection.iceConnectionState === 'failed') {
-                        document.getElementById('callStatus').textContent = 'Потеряно соединение';
-                        document.getElementById('callStatus').style.color = '#ef4444';
-                    }
-                };
+                
                 const offer = await peerConnection.createOffer();
                 await peerConnection.setLocalDescription(offer);
                 if (socket) {
@@ -838,25 +925,11 @@
                     document.getElementById('localVideo').srcObject = localStream;
                     document.getElementById('localVideoPip').style.display = 'block';
                     isVideoOn = true;
+                    document.getElementById('videoBtnCall').classList.add('active');
                 }
-                peerConnection = new RTCPeerConnection({
-                    iceServers: [
-                        { urls: 'stun:stun.l.google.com:19302' },
-                        { urls: 'stun:stun1.l.google.com:19302' },
-                        { urls: 'stun:stun2.l.google.com:19302' }
-                    ]
-                });
+                peerConnection = createPeerConnection();
                 localStream.getTracks().forEach(track => peerConnection.addTrack(track, localStream));
-                peerConnection.ontrack = (event) => {
-                    document.getElementById('remoteVideo').srcObject = event.streams[0];
-                    if (currentCallType === 'video') {
-                        document.getElementById('remoteVideoWrap').style.display = 'block';
-                        document.getElementById('callInfoOverlay').style.display = 'none';
-                    }
-                };
-                peerConnection.onicecandidate = (event) => {
-                    if (event.candidate && socket) socket.emit('ice_candidate', { targetUserId: currentCallTargetId, candidate: event.candidate });
-                };
+                
                 await peerConnection.setRemoteDescription(new RTCSessionDescription(data.offer));
                 const answer = await peerConnection.createAnswer();
                 await peerConnection.setLocalDescription(answer);
@@ -865,7 +938,7 @@
                 document.getElementById('callStatus').style.color = '#10b981';
                 startCallTimer();
             } catch(e) {
-                document.getElementById('callStatus').textContent = 'Ошибка';
+                document.getElementById('callStatus').textContent = 'Ошибка: ' + e.message;
                 document.getElementById('callStatus').style.color = '#ef4444';
             }
             incomingCallData = null;
@@ -892,6 +965,11 @@
             document.getElementById('remoteVideo').srcObject = null;
             document.getElementById('screenVideo').srcObject = null;
             document.getElementById('incomingCallBanner').style.display = 'none';
+            // Reset button states
+            document.getElementById('muteBtnCall').classList.remove('active');
+            document.getElementById('muteBtnCall').style.background = '';
+            document.getElementById('videoBtnCall').classList.remove('active');
+            document.getElementById('screenShareBtn').classList.remove('active');
             if (!remote && currentCallTargetId && socket) socket.emit('end_call', { targetUserId: currentCallTargetId });
             currentCallTargetId = null; callSeconds = 0; isMuted = false; isVideoOn = false; isScreenSharing = false;
         }
@@ -914,14 +992,51 @@
         }
 
         function toggleVideo() {
-            if (localStream) {
-                const vt = localStream.getVideoTracks();
-                if (vt.length > 0) {
-                    isVideoOn = !isVideoOn;
-                    vt.forEach(t => t.enabled = isVideoOn);
-                    document.getElementById('videoBtnCall').classList.toggle('active', isVideoOn);
-                    document.getElementById('localVideoPip').style.display = isVideoOn ? 'block' : 'none';
+            if (!localStream) {
+                // If no video track yet, add one
+                navigator.mediaDevices.getUserMedia({ video: true }).then(stream => {
+                    const videoTrack = stream.getVideoTracks()[0];
+                    if (localStream) {
+                        localStream.addTrack(videoTrack);
+                    } else {
+                        localStream = stream;
+                    }
+                    if (peerConnection) {
+                        peerConnection.addTrack(videoTrack, localStream);
+                    }
+                    document.getElementById('localVideo').srcObject = localStream;
+                    document.getElementById('localVideoPip').style.display = 'block';
+                    isVideoOn = true;
+                    document.getElementById('videoBtnCall').classList.add('active');
+                }).catch(e => console.error('Ошибка камеры:', e));
+                return;
+            }
+            const vt = localStream.getVideoTracks();
+            if (vt.length > 0) {
+                isVideoOn = !isVideoOn;
+                vt.forEach(t => t.enabled = isVideoOn);
+                document.getElementById('videoBtnCall').classList.toggle('active', isVideoOn);
+                document.getElementById('localVideoPip').style.display = isVideoOn ? 'block' : 'none';
+                if (!isVideoOn) {
+                    // Show avatar overlay when video is off and no remote video
+                    const remoteWrap = document.getElementById('remoteVideoWrap');
+                    if (remoteWrap.style.display === 'none') {
+                        document.getElementById('callInfoOverlay').style.display = '';
+                    }
                 }
+            } else {
+                // No video tracks, add camera
+                navigator.mediaDevices.getUserMedia({ video: true }).then(stream => {
+                    const videoTrack = stream.getVideoTracks()[0];
+                    localStream.addTrack(videoTrack);
+                    if (peerConnection) {
+                        peerConnection.addTrack(videoTrack, localStream);
+                    }
+                    document.getElementById('localVideo').srcObject = localStream;
+                    document.getElementById('localVideoPip').style.display = 'block';
+                    isVideoOn = true;
+                    document.getElementById('videoBtnCall').classList.add('active');
+                }).catch(e => console.error('Ошибка камеры:', e));
             }
         }
 
@@ -929,29 +1044,69 @@
             const container = document.getElementById('screenShareOverlay');
             const screenVid = document.getElementById('screenVideo');
             const btn = document.getElementById('screenShareBtn');
+            
             if (isScreenSharing) {
+                // Stop screen sharing
                 if (screenStream) { screenStream.getTracks().forEach(t => t.stop()); screenStream = null; }
-                container.style.display = 'none'; screenVid.srcObject = null;
-                btn.classList.remove('active'); isScreenSharing = false;
+                container.style.display = 'none';
+                screenVid.srcObject = null;
+                btn.classList.remove('active');
+                isScreenSharing = false;
+                
+                // Replace screen track back to camera
                 if (peerConnection && localStream) {
                     const senders = peerConnection.getSenders();
-                    const vs = senders.find(s => s.track && s.track.kind === 'video');
-                    const ct = localStream.getVideoTracks()[0];
-                    if (vs && ct) vs.replaceTrack(ct);
+                    const videoSender = senders.find(s => s.track && s.track.kind === 'video');
+                    const cameraTrack = localStream.getVideoTracks()[0];
+                    if (videoSender && cameraTrack) {
+                        await videoSender.replaceTrack(cameraTrack);
+                    }
+                }
+                // Notify remote
+                if (socket && currentCallTargetId) {
+                    socket.emit('screen_share_stopped', { targetUserId: currentCallTargetId });
                 }
             } else {
                 try {
-                    screenStream = await navigator.mediaDevices.getDisplayMedia({ video: true, audio: false });
-                    screenVid.srcObject = screenStream; container.style.display = 'block';
-                    btn.classList.add('active'); isScreenSharing = true;
+                    screenStream = await navigator.mediaDevices.getDisplayMedia({ video: true, audio: true });
+                    
+                    // Show screen share locally
+                    screenVid.srcObject = screenStream;
+                    container.style.display = 'block';
+                    btn.classList.add('active');
+                    isScreenSharing = true;
+                    
+                    // Replace video track in peer connection with screen share track
                     if (peerConnection) {
                         const senders = peerConnection.getSenders();
-                        const vs = senders.find(s => s.track && s.track.kind === 'video');
-                        const st = screenStream.getVideoTracks()[0];
-                        if (vs && st) vs.replaceTrack(st); else if (st) peerConnection.addTrack(st, screenStream);
-                        st.onended = () => toggleScreenShare();
+                        const videoSender = senders.find(s => s.track && s.track.kind === 'video');
+                        const screenTrack = screenStream.getVideoTracks()[0];
+                        
+                        if (videoSender && screenTrack) {
+                            await videoSender.replaceTrack(screenTrack);
+                        } else if (screenTrack) {
+                            peerConnection.addTrack(screenTrack, screenStream);
+                        }
+                        
+                        // If screen share has audio, add it too
+                        const audioTracks = screenStream.getAudioTracks();
+                        audioTracks.forEach(track => {
+                            peerConnection.addTrack(track, screenStream);
+                        });
+                        
+                        // Handle when user stops sharing via browser UI
+                        screenTrack.onended = () => {
+                            toggleScreenShare();
+                        };
                     }
-                } catch(e) { console.error('Ошибка демонстрации экрана:', e); }
+                    
+                    // Notify remote
+                    if (socket && currentCallTargetId) {
+                        socket.emit('screen_share_started', { targetUserId: currentCallTargetId });
+                    }
+                } catch(e) { 
+                    console.error('Ошибка демонстрации экрана:', e); 
+                }
             }
         }
 
