@@ -22,6 +22,7 @@
         .msg-in { background: rgba(255,255,255,0.05); align-self: flex-start; border-bottom-left-radius: 4px; border: 1px solid var(--border); }
         .msg-out { background: var(--accent); color: #fff; align-self: flex-end; border-bottom-right-radius: 4px; box-shadow: 0 10px 25px var(--accent-glow); }
         .msg-sender { font-size: 10px; font-weight: 800; color: var(--accent); margin-bottom: 4px; text-transform: uppercase; }
+        .msg-out .msg-sender { color: rgba(255,255,255,0.7); }
         .call-btn { background: rgba(255,255,255,0.03); border: 1px solid var(--border); padding: 8px 16px; border-radius: 100px; font-size: 10px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.1em; transition: 0.3s; color: #fff; cursor: pointer; }
         .call-btn:hover { background: #fff; color: #000; border-color: #fff; }
         .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.85); backdrop-filter: blur(20px); z-index: 200; display: none; align-items: center; justify-content: center; }
@@ -29,8 +30,8 @@
         .call-avatar-wrap { width: 160px; height: 160px; border-radius: 50%; padding: 5px; background: linear-gradient(45deg, var(--accent), #3b82f6); margin-bottom: 30px; position: relative; }
         .pulse-glow { position: absolute; inset: 0; border-radius: 50%; background: var(--accent); opacity: 0.3; animation: pulse 2s infinite; }
         @keyframes pulse { 0% { transform: scale(1); opacity: 0.4; } 100% { transform: scale(1.6); opacity: 0; } }
-        .input-area { margin: 20px 30px; background: rgba(255,255,255,0.03); border: 1px solid var(--border); border-radius: 100px; padding: 8px 10px 8px 25px; display: flex; align-items: center; }
-        .input-field-msg { background: transparent; flex: 1; color: #fff; font-size: 14px; border: none; outline: none; font-family: 'Inter', sans-serif; }
+        .input-area { margin: 20px 30px; background: rgba(255,255,255,0.03); border: 1px solid var(--border); border-radius: 30px; padding: 8px 10px 8px 10px; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+        .input-field-msg { background: transparent; flex: 1; color: #fff; font-size: 14px; border: none; outline: none; font-family: 'Inter', sans-serif; min-width: 100px; }
         .btn-circle { width: 60px; height: 60px; border-radius: 50%; display: flex; align-items: center; justify-content: center; transition: 0.3s; border: none; cursor: pointer; color: #fff; }
         .label-text { font-size: 9px; font-weight: 900; text-transform: uppercase; letter-spacing: 0.2em; color: var(--accent); margin-bottom: 8px; display: block; }
         .input-field-modal { width: 100%; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); border-radius: 18px; padding: 16px; color: #fff; font-size: 14px; transition: 0.3s; font-family: 'Inter', sans-serif; outline: none; }
@@ -39,6 +40,20 @@
         .member-chip:hover { background: rgba(239,68,68,0.1); border-color: rgba(239,68,68,0.3); }
         .member-chip.selected { background: var(--accent); color: #fff; }
         .empty-chat { display: flex; flex-direction: column; align-items: center; justify-content: center; flex: 1; opacity: 0.2; }
+        .attach-btn { width: 40px; height: 40px; border-radius: 50%; background: rgba(255,255,255,0.05); border: 1px solid var(--border); display: flex; align-items: center; justify-content: center; cursor: pointer; transition: 0.3s; color: rgba(255,255,255,0.5); flex-shrink: 0; }
+        .attach-btn:hover { background: rgba(139,92,246,0.1); border-color: var(--accent); color: var(--accent); }
+        .attach-menu { position: absolute; bottom: 100%; left: 10px; background: #111; border: 1px solid var(--border); border-radius: 20px; padding: 8px; display: none; z-index: 50; min-width: 200px; margin-bottom: 8px; }
+        .attach-menu.show { display: block; }
+        .attach-option { display: flex; align-items: center; gap: 10px; padding: 10px 16px; border-radius: 14px; cursor: pointer; transition: 0.2s; font-size: 13px; font-weight: 600; color: rgba(255,255,255,0.7); }
+        .attach-option:hover { background: rgba(255,255,255,0.05); color: #fff; }
+        .attach-preview { display: flex; align-items: center; gap: 8px; padding: 6px 12px; background: rgba(139,92,246,0.1); border: 1px solid rgba(139,92,246,0.2); border-radius: 16px; font-size: 11px; font-weight: 700; color: var(--accent); width: 100%; margin-top: 4px; }
+        .attach-preview img { width: 40px; height: 40px; border-radius: 8px; object-fit: cover; }
+        .attach-preview .remove-attach { cursor: pointer; margin-left: auto; opacity: 0.5; }
+        .attach-preview .remove-attach:hover { opacity: 1; }
+        .msg-image { max-width: 300px; max-height: 300px; border-radius: 12px; cursor: pointer; margin-top: 4px; }
+        .msg-video { max-width: 300px; border-radius: 12px; margin-top: 4px; }
+        .msg-file { display: inline-flex; align-items: center; gap: 8px; padding: 8px 14px; background: rgba(255,255,255,0.1); border-radius: 12px; margin-top: 4px; font-size: 12px; cursor: pointer; transition: 0.2s; text-decoration: none; color: inherit; }
+        .msg-file:hover { background: rgba(255,255,255,0.15); }
 
         /* Incoming call notification banner */
         .incoming-call-banner {
@@ -60,8 +75,6 @@
         .incoming-call-banner .call-actions button:hover { transform: scale(1.1); }
         .btn-accept-call { background: #10b981; color: #fff; box-shadow: 0 4px 20px rgba(16,185,129,0.4); }
         .btn-reject-call { background: #ef4444; color: #fff; box-shadow: 0 4px 20px rgba(239,68,68,0.4); }
-
-        /* Ringtone animation */
         .ring-pulse { animation: ringPulse 1s ease infinite; }
         @keyframes ringPulse { 0%,100% { transform: rotate(0); } 25% { transform: rotate(15deg); } 75% { transform: rotate(-15deg); } }
 
@@ -71,23 +84,15 @@
             display: none; flex-direction: column; align-items: center; justify-content: center;
         }
         .call-fullscreen.active { display: flex; }
-        .call-fullscreen .remote-video-wrap {
-            position: absolute; inset: 0; z-index: 1;
-        }
-        .call-fullscreen .remote-video-wrap video {
-            width: 100%; height: 100%; object-fit: cover;
-        }
+        .call-fullscreen .remote-video-wrap { position: absolute; inset: 0; z-index: 1; }
+        .call-fullscreen .remote-video-wrap video { width: 100%; height: 100%; object-fit: cover; }
         .call-fullscreen .local-video-pip {
             position: absolute; bottom: 120px; right: 30px; z-index: 10;
             width: 180px; height: 135px; border-radius: 20px; overflow: hidden;
             border: 2px solid rgba(255,255,255,0.2); box-shadow: 0 10px 30px rgba(0,0,0,0.5);
         }
-        .call-fullscreen .local-video-pip video {
-            width: 100%; height: 100%; object-fit: cover; transform: scaleX(-1);
-        }
-        .call-fullscreen .call-info-overlay {
-            position: relative; z-index: 5; text-align: center;
-        }
+        .call-fullscreen .local-video-pip video { width: 100%; height: 100%; object-fit: cover; transform: scaleX(-1); }
+        .call-fullscreen .call-info-overlay { position: relative; z-index: 5; text-align: center; }
         .call-fullscreen .call-controls {
             position: absolute; bottom: 40px; left: 50%; transform: translateX(-50%); z-index: 10;
             display: flex; gap: 16px; background: rgba(0,0,0,0.6); backdrop-filter: blur(20px);
@@ -101,12 +106,15 @@
         .call-fullscreen .call-controls .ctrl-btn:hover { background: rgba(255,255,255,0.2); transform: scale(1.05); }
         .call-fullscreen .call-controls .ctrl-btn.active { background: var(--accent); border-color: var(--accent); }
         .call-fullscreen .call-controls .ctrl-btn.end-call { background: #ef4444; border-color: #ef4444; box-shadow: 0 0 30px rgba(239,68,68,0.4); }
-
         .screen-share-overlay {
             position: absolute; top: 80px; left: 50%; transform: translateX(-50%); z-index: 15;
             border-radius: 20px; overflow: hidden; border: 2px solid rgba(255,255,255,0.1);
             box-shadow: 0 20px 60px rgba(0,0,0,0.5); max-width: 80%; max-height: 60%;
         }
+        .sidebar-tabs { display: flex; gap: 2px; padding: 0 16px; margin-bottom: 10px; }
+        .sidebar-tab { flex: 1; text-align: center; padding: 8px; font-size: 10px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em; cursor: pointer; border-radius: 12px; transition: 0.3s; color: rgba(255,255,255,0.3); }
+        .sidebar-tab:hover { color: rgba(255,255,255,0.6); }
+        .sidebar-tab.active { background: var(--accent); color: #fff; }
     </style>
 </head>
 <body class="h-screen">
@@ -149,6 +157,11 @@
                         <svg class="w-5 h-5 group-hover:scale-110 transition" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-width="2" d="M12 4v16m8-8H4"></path></svg>
                     </button>
                 </div>
+                <!-- Sidebar tabs: Чаты / Каналы -->
+                <div class="sidebar-tabs">
+                    <div class="sidebar-tab active" id="tabChats" onclick="switchSidebarTab('chats')">Чаты</div>
+                    <div class="sidebar-tab" id="tabChannels" onclick="switchSidebarTab('channels')">Каналы</div>
+                </div>
                 <input type="text" placeholder="Поиск..." class="w-full bg-white/5 border border-white/5 rounded-2xl py-3 px-5 text-sm text-white" style="outline:none;" id="chatSearch" oninput="filterChats()">
             </div>
             <div class="overflow-y-auto flex-1" id="chatList">
@@ -177,10 +190,27 @@
 
             <div class="message-flow" id="chatFlow" style="display:none;"></div>
 
-            <div class="input-area" id="inputArea" style="display:none;">
-                <input type="text" id="msgInput" placeholder="Напишите сообщение..." class="input-field-msg px-4" onkeydown="if(event.key==='Enter')sendMessage()">
+            <div class="input-area" id="inputArea" style="display:none; position:relative;">
+                <div class="attach-btn" onclick="toggleAttachMenu()" title="Прикрепить">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-width="2" d="M15.172 7l-6.586 6.586a2 2 0 102.828 2.828l6.414-6.586a4 4 0 00-5.656-5.656l-6.415 6.585a6 6 0 108.486 8.486L20.5 13"></path></svg>
+                </div>
+                <div class="attach-menu" id="attachMenu">
+                    <div class="attach-option" onclick="pickFile('image')">
+                        <span>🖼</span> <span>Картинка</span>
+                    </div>
+                    <div class="attach-option" onclick="pickFile('video')">
+                        <span>🎬</span> <span>Видео</span>
+                    </div>
+                    <div class="attach-option" onclick="pickFile('file')">
+                        <span>📄</span> <span>Файл</span>
+                    </div>
+                </div>
+                <input type="file" id="fileInput" class="hidden" onchange="handleFileSelected(this)">
+                <input type="text" id="msgInput" placeholder="Напишите сообщение..." class="input-field-msg" onkeydown="if(event.key==='Enter')sendMessage()">
                 <button class="bg-purple-500 px-8 py-3 rounded-full font-black text-[10px] uppercase shadow-lg border-none text-white cursor-pointer" onclick="sendMessage()">Broadcast</button>
             </div>
+            <!-- Attachment preview -->
+            <div id="attachPreview" style="display:none; margin: 0 30px 10px 30px;"></div>
         </section>
     </main>
 
@@ -270,8 +300,116 @@
         let socketReady = false;
         let pendingStartChat = null;
         let ringtoneAudio = null;
+        let currentSidebarTab = 'chats';
+        let sidebarChannels = [];
 
-        // Create ringtone
+        // Pending attachment
+        let pendingAttachment = null; // { type: 'image'|'video'|'file', data: base64, name: string, mimeType: string }
+
+        // ======= SIDEBAR TABS =======
+        function switchSidebarTab(tab) {
+            currentSidebarTab = tab;
+            document.getElementById('tabChats').classList.toggle('active', tab === 'chats');
+            document.getElementById('tabChannels').classList.toggle('active', tab === 'channels');
+            if (tab === 'chats') {
+                renderConversations();
+            } else {
+                loadSidebarChannels();
+            }
+        }
+
+        async function loadSidebarChannels() {
+            const list = document.getElementById('chatList');
+            try {
+                const res = await fetch('/api/channels');
+                const data = await res.json();
+                sidebarChannels = data.channels || [];
+                renderSidebarChannels();
+            } catch(e) {
+                list.innerHTML = '<div class="p-6 text-center"><p class="text-xs opacity-30">Ошибка загрузки</p></div>';
+            }
+        }
+
+        function renderSidebarChannels() {
+            const list = document.getElementById('chatList');
+            if (sidebarChannels.length === 0) {
+                list.innerHTML = '<div class="p-6 text-center"><p class="text-xs opacity-30">Нет каналов. <a href="create_channel.html" style="color:var(--accent);">Создать</a></p></div>';
+                return;
+            }
+            list.innerHTML = sidebarChannels.map(c => {
+                return `<div class="chat-card" onclick="location.href='channels.html'" data-name="${(c.name||'').toLowerCase()}">
+                    <div style="width:56px;height:56px;border-radius:50%;background:linear-gradient(135deg,var(--accent),#3b82f6);display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0;">${c.avatar ? `<img src="${c.avatar}" style="width:100%;height:100%;object-fit:cover;border-radius:50%;">` : '📢'}</div>
+                    <div class="flex-1 min-w-0">
+                        <span class="font-bold text-sm truncate block">${c.name}</span>
+                        <p class="text-xs opacity-40 mt-1 truncate">${c.member_count || 0} подписчиков</p>
+                    </div>
+                </div>`;
+            }).join('');
+        }
+
+        // ======= ATTACHMENTS =======
+        function toggleAttachMenu() {
+            document.getElementById('attachMenu').classList.toggle('show');
+        }
+
+        function pickFile(type) {
+            document.getElementById('attachMenu').classList.remove('show');
+            const fileInput = document.getElementById('fileInput');
+            switch(type) {
+                case 'image': fileInput.accept = 'image/*'; break;
+                case 'video': fileInput.accept = 'video/*'; break;
+                case 'file': fileInput.accept = '*/*'; break;
+            }
+            fileInput.dataset.attachType = type;
+            fileInput.click();
+        }
+
+        function handleFileSelected(input) {
+            if (!input.files || !input.files[0]) return;
+            const file = input.files[0];
+            const type = input.dataset.attachType || 'file';
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                let actualType = type;
+                if (type === 'file') {
+                    if (file.type.startsWith('image/')) actualType = 'image';
+                    else if (file.type.startsWith('video/')) actualType = 'video';
+                }
+                pendingAttachment = { type: actualType, data: e.target.result, name: file.name, mimeType: file.type };
+                showAttachPreview();
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function showAttachPreview() {
+            const preview = document.getElementById('attachPreview');
+            if (!pendingAttachment) { preview.style.display = 'none'; return; }
+            let content = '';
+            if (pendingAttachment.type === 'image') {
+                content = `<div class="attach-preview"><img src="${pendingAttachment.data}"><span class="flex-1 truncate">${pendingAttachment.name}</span><span class="remove-attach" onclick="clearAttachment()">✕</span></div>`;
+            } else if (pendingAttachment.type === 'video') {
+                content = `<div class="attach-preview"><span>🎬</span><span class="flex-1 truncate">${pendingAttachment.name}</span><span class="remove-attach" onclick="clearAttachment()">✕</span></div>`;
+            } else {
+                content = `<div class="attach-preview"><span>📄</span><span class="flex-1 truncate">${pendingAttachment.name}</span><span class="remove-attach" onclick="clearAttachment()">✕</span></div>`;
+            }
+            preview.innerHTML = content;
+            preview.style.display = 'block';
+        }
+
+        function clearAttachment() {
+            pendingAttachment = null;
+            document.getElementById('attachPreview').style.display = 'none';
+            document.getElementById('fileInput').value = '';
+        }
+
+        // Close attach menu when clicking outside
+        document.addEventListener('click', function(e) {
+            const menu = document.getElementById('attachMenu');
+            const btn = e.target.closest('.attach-btn');
+            if (!btn && menu) menu.classList.remove('show');
+        });
+
+        // ======= RINGTONE =======
         function createRingtone() {
             try {
                 const ctx = new (window.AudioContext || window.webkitAudioContext)();
@@ -282,7 +420,6 @@
                 osc.frequency.value = 440;
                 osc.type = 'sine';
                 gain.gain.value = 0.15;
-                // Ring pattern
                 let t = ctx.currentTime;
                 for (let i = 0; i < 20; i++) {
                     gain.gain.setValueAtTime(0.15, t);
@@ -305,6 +442,7 @@
             }
         }
 
+        // ======= SOCKET =======
         function initSocket() {
             try {
                 socket = io();
@@ -330,15 +468,12 @@
                 });
                 socket.on('incoming_call', (data) => {
                     incomingCallData = data;
-                    // Show banner notification
                     const banner = document.getElementById('incomingCallBanner');
                     document.getElementById('bannerCallerName').textContent = data.callerName || 'Неизвестный';
                     document.getElementById('bannerCallType').textContent = data.callType === 'video' ? '📹 Входящий видеозвонок' : '🎙 Входящий аудиозвонок';
                     document.getElementById('bannerCallerAvatar').src = `https://api.dicebear.com/7.x/avataaars/svg?seed=${data.callerName}`;
                     banner.style.display = 'flex';
-                    // Play ringtone
                     ringtoneAudio = createRingtone();
-                    // Browser notification
                     if ('Notification' in window && Notification.permission === 'granted') {
                         new Notification('SIAODQQ — Входящий звонок', { body: `${data.callerName} ${data.callType === 'video' ? 'видеозвонок' : 'аудиозвонок'}`, icon: `https://api.dicebear.com/7.x/avataaars/svg?seed=${data.callerName}` });
                     }
@@ -390,11 +525,11 @@
                 if (!res.ok) throw new Error('Failed');
                 const data = await res.json();
                 conversations = data.conversations || [];
-                renderConversations();
+                if (currentSidebarTab === 'chats') renderConversations();
             } catch(e) {
                 console.warn('Не удалось загрузить беседы');
                 const list = document.getElementById('chatList');
-                list.innerHTML = '<div class="p-6 text-center"><p class="text-xs opacity-30">Нет бесед. Создайте первую!</p></div>';
+                if (currentSidebarTab === 'chats') list.innerHTML = '<div class="p-6 text-center"><p class="text-xs opacity-30">Нет бесед. Создайте первую!</p></div>';
             }
         }
 
@@ -423,7 +558,7 @@
                 }
                 if (!displayName) displayName = 'Беседа #' + c.id;
                 
-                const lastMsg = c.last_message || 'Нет сообщений';
+                let lastMsg = c.last_message || 'Нет сообщений';
                 
                 return `
                     <div class="chat-card ${isActive ? 'active' : ''}" onclick="openConversation(${c.id})" data-name="${displayName.toLowerCase()}">
@@ -485,29 +620,86 @@
             const div = document.createElement('div');
             div.className = `msg-bubble ${isOwn ? 'msg-out' : 'msg-in'}`;
             div.setAttribute('data-msg-id', msg.id || '');
+            
+            let contentHtml = '';
             if (!isOwn) {
-                div.innerHTML = `<div class="msg-sender">${msg.sender_name || 'Аноним'}</div>${msg.text}`;
-            } else {
-                div.textContent = msg.text;
+                contentHtml += `<div class="msg-sender">${msg.sender_name || 'Аноним'}</div>`;
             }
+            
+            const msgType = msg.type || 'text';
+            
+            if (msgType === 'image' && msg.file_url) {
+                contentHtml += `<img src="${msg.file_url}" class="msg-image" onclick="window.open(this.src,'_blank')">`;
+                if (msg.text && msg.text !== msg.file_name) contentHtml += `<div style="margin-top:4px;">${escapeHtml(msg.text)}</div>`;
+            } else if (msgType === 'video' && msg.file_url) {
+                contentHtml += `<video src="${msg.file_url}" controls class="msg-video"></video>`;
+                if (msg.text && msg.text !== msg.file_name) contentHtml += `<div style="margin-top:4px;">${escapeHtml(msg.text)}</div>`;
+            } else if (msgType === 'file' && msg.file_url) {
+                contentHtml += `<a href="${msg.file_url}" download="${msg.file_name || 'file'}" class="msg-file">📄 ${escapeHtml(msg.file_name || 'Файл')}</a>`;
+                if (msg.text && msg.text !== msg.file_name) contentHtml += `<div style="margin-top:4px;">${escapeHtml(msg.text)}</div>`;
+            } else {
+                contentHtml += escapeHtml(msg.text || '');
+            }
+            
+            div.innerHTML = contentHtml;
             flow.appendChild(div);
             flow.scrollTop = flow.scrollHeight;
+        }
+
+        function escapeHtml(str) {
+            const div = document.createElement('div');
+            div.textContent = str;
+            return div.innerHTML;
         }
 
         async function sendMessage() {
             const input = document.getElementById('msgInput');
             const text = input.value.trim();
-            if (!text || !activeConvId) return;
+            if (!text && !pendingAttachment) return;
+            if (!activeConvId) return;
             const me = getUser();
-            appendMessage({ id: 'temp_' + Date.now(), sender_id: me?.id, sender_name: me?.name, text, conversation_id: activeConvId });
-            input.value = '';
-            try {
-                await fetch(`/api/conversations/${activeConvId}/messages`, {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + getToken() },
-                    body: JSON.stringify({ text })
-                });
-            } catch(e) { console.error('Ошибка отправки'); }
+
+            if (pendingAttachment) {
+                // Send attachment message
+                const msgType = pendingAttachment.type;
+                const tempMsg = {
+                    id: 'temp_' + Date.now(),
+                    sender_id: me?.id,
+                    sender_name: me?.name,
+                    text: text || pendingAttachment.name,
+                    type: msgType,
+                    file_url: pendingAttachment.data,
+                    file_name: pendingAttachment.name,
+                    conversation_id: activeConvId
+                };
+                appendMessage(tempMsg);
+                input.value = '';
+
+                try {
+                    await fetch(`/api/conversations/${activeConvId}/messages`, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + getToken() },
+                        body: JSON.stringify({
+                            text: text || pendingAttachment.name,
+                            type: msgType,
+                            file_url: pendingAttachment.data,
+                            file_name: pendingAttachment.name
+                        })
+                    });
+                } catch(e) { console.error('Ошибка отправки файла'); }
+                clearAttachment();
+            } else {
+                // Send text message
+                appendMessage({ id: 'temp_' + Date.now(), sender_id: me?.id, sender_name: me?.name, text, type: 'text', conversation_id: activeConvId });
+                input.value = '';
+                try {
+                    await fetch(`/api/conversations/${activeConvId}/messages`, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + getToken() },
+                        body: JSON.stringify({ text })
+                    });
+                } catch(e) { console.error('Ошибка отправки'); }
+            }
         }
 
         async function openCreateChat() {
@@ -767,7 +959,6 @@
 
         document.addEventListener('DOMContentLoaded', () => {
             if (!requireAuth()) return;
-            // Request notification permission
             if ('Notification' in window && Notification.permission === 'default') {
                 Notification.requestPermission();
             }

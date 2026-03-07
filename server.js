@@ -14,7 +14,7 @@ try {
   console.warn('socket.io не установлен. Выполните: npm install socket.io');
 }
 
-app.use(express.json({ limit: '10mb' }));
+app.use(express.json({ limit: '50mb' }));
 app.use(express.static(path.join(__dirname, 'public')));
 
 // --- DATABASE ---
@@ -56,6 +56,9 @@ db.exec(`
     conversation_id INTEGER NOT NULL,
     sender_id INTEGER NOT NULL,
     text TEXT NOT NULL,
+    type TEXT DEFAULT 'text',
+    file_url TEXT DEFAULT '',
+    file_name TEXT DEFAULT '',
     created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
     FOREIGN KEY (conversation_id) REFERENCES conversations(id),
     FOREIGN KEY (sender_id) REFERENCES users(id)
@@ -103,11 +106,48 @@ db.exec(`
     created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
     FOREIGN KEY (uploader_id) REFERENCES users(id)
   );
+
+  CREATE TABLE IF NOT EXISTS channels (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    name TEXT NOT NULL,
+    description TEXT DEFAULT '',
+    avatar TEXT DEFAULT '',
+    owner_id INTEGER NOT NULL,
+    is_public INTEGER DEFAULT 1,
+    created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (owner_id) REFERENCES users(id)
+  );
+
+  CREATE TABLE IF NOT EXISTS channel_members (
+    channel_id INTEGER NOT NULL,
+    user_id INTEGER NOT NULL,
+    role TEXT DEFAULT 'member',
+    joined_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (channel_id, user_id),
+    FOREIGN KEY (channel_id) REFERENCES channels(id),
+    FOREIGN KEY (user_id) REFERENCES users(id)
+  );
+
+  CREATE TABLE IF NOT EXISTS channel_posts (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    channel_id INTEGER NOT NULL,
+    author_id INTEGER NOT NULL,
+    text TEXT DEFAULT '',
+    file_url TEXT DEFAULT '',
+    file_type TEXT DEFAULT 'text',
+    file_name TEXT DEFAULT '',
+    created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (channel_id) REFERENCES channels(id),
+    FOREIGN KEY (author_id) REFERENCES users(id)
+  );
 `);
 
 // Добавляем колонки если их нет
 try { db.exec('ALTER TABLE users ADD COLUMN banner TEXT DEFAULT ""'); } catch(e) {}
 try { db.exec('ALTER TABLE users ADD COLUMN is_admin INTEGER DEFAULT 0'); } catch(e) {}
+try { db.exec('ALTER TABLE messages ADD COLUMN type TEXT DEFAULT "text"'); } catch(e) {}
+try { db.exec('ALTER TABLE messages ADD COLUMN file_url TEXT DEFAULT ""'); } catch(e) {}
+try { db.exec('ALTER TABLE messages ADD COLUMN file_name TEXT DEFAULT ""'); } catch(e) {}
 
 // Первый зарегистрированный пользователь — админ
 function ensureFirstAdmin() {
@@ -191,6 +231,8 @@ app.delete('/api/profile', authMiddleware, (req, res) => {
     db.prepare('DELETE FROM conversation_members WHERE user_id = ?').run(req.user.id);
     db.prepare('DELETE FROM posts WHERE author_id = ?').run(req.user.id);
     db.prepare('DELETE FROM tracks WHERE uploader_id = ?').run(req.user.id);
+    db.prepare('DELETE FROM channel_members WHERE user_id = ?').run(req.user.id);
+    db.prepare('DELETE FROM channel_posts WHERE author_id = ?').run(req.user.id);
     db.prepare('DELETE FROM users WHERE id = ?').run(req.user.id);
     res.json({ ok: true });
   } catch(e) { res.status(500).json({ error: e.message }); }
@@ -350,12 +392,14 @@ app.get('/api/conversations/:id/messages', authMiddleware, (req, res) => {
 });
 
 app.post('/api/conversations/:id/messages', authMiddleware, (req, res) => {
-  const { text } = req.body;
-  if (!text || !text.trim()) return res.status(400).json({ error: 'Пустое сообщение' });
+  const { text, type, file_url, file_name } = req.body;
+  const msgType = type || 'text';
+  if (msgType === 'text' && (!text || !text.trim())) return res.status(400).json({ error: 'Пустое сообщение' });
   const member = db.prepare('SELECT 1 FROM conversation_members WHERE conversation_id = ? AND user_id = ?').get(req.params.id, req.user.id);
   if (!member) return res.status(403).json({ error: 'Нет доступа' });
-  const result = db.prepare('INSERT INTO messages (conversation_id, sender_id, text) VALUES (?, ?, ?)').run(req.params.id, req.user.id, text.trim());
-  const message = { id: result.lastInsertRowid, conversation_id: parseInt(req.params.id), sender_id: req.user.id, sender_name: req.user.name, sender_username: req.user.username, sender_avatar: req.user.avatar, text: text.trim(), created_at: new Date().toISOString() };
+  const msgText = text ? text.trim() : (file_name || 'Файл');
+  const result = db.prepare('INSERT INTO messages (conversation_id, sender_id, text, type, file_url, file_name) VALUES (?, ?, ?, ?, ?, ?)').run(req.params.id, req.user.id, msgText, msgType, file_url || '', file_name || '');
+  const message = { id: result.lastInsertRowid, conversation_id: parseInt(req.params.id), sender_id: req.user.id, sender_name: req.user.name, sender_username: req.user.username, sender_avatar: req.user.avatar, text: msgText, type: msgType, file_url: file_url || '', file_name: file_name || '', created_at: new Date().toISOString() };
   if (io) io.to('conv_' + req.params.id).emit('new_message', message);
   res.json({ message });
 });
@@ -364,8 +408,13 @@ app.post('/api/conversations/:id/messages', authMiddleware, (req, res) => {
 app.post('/api/tracks', authMiddleware, (req, res) => {
   const { title, artist, genre, cover_url, duration } = req.body;
   if (!title || !artist) return res.status(400).json({ error: 'Название и артист обязательны' });
-  const result = db.prepare('INSERT INTO tracks (title, artist, genre, cover_url, duration, uploader_id, status) VALUES (?, ?, ?, ?, ?, ?, ?)').run(title, artist, genre || '', cover_url || '', duration || '3:30', req.user.id, 'pending');
-  res.json({ track: { id: result.lastInsertRowid, title, artist, genre, status: 'pending' } });
+  try {
+    const result = db.prepare('INSERT INTO tracks (title, artist, genre, cover_url, duration, uploader_id, status) VALUES (?, ?, ?, ?, ?, ?, ?)').run(title, artist, genre || '', cover_url || '', duration || '3:30', req.user.id, 'pending');
+    res.json({ track: { id: result.lastInsertRowid, title, artist, genre, status: 'pending' } });
+  } catch(e) {
+    console.error('Ошибка создания трека:', e.message);
+    res.status(500).json({ error: e.message });
+  }
 });
 
 app.get('/api/tracks', (req, res) => {
@@ -379,6 +428,78 @@ app.get('/api/tracks', (req, res) => {
   res.json({ tracks });
 });
 
+// --- CHANNELS API ---
+app.post('/api/channels', authMiddleware, (req, res) => {
+  const { name, description, avatar, is_public } = req.body;
+  if (!name || !name.trim()) return res.status(400).json({ error: 'Название канала обязательно' });
+  try {
+    const result = db.prepare('INSERT INTO channels (name, description, avatar, owner_id, is_public) VALUES (?, ?, ?, ?, ?)').run(name.trim(), description || '', avatar || '', req.user.id, is_public !== undefined ? (is_public ? 1 : 0) : 1);
+    const channelId = result.lastInsertRowid;
+    db.prepare('INSERT INTO channel_members (channel_id, user_id, role) VALUES (?, ?, ?)').run(channelId, req.user.id, 'owner');
+    res.json({ channel: { id: channelId, name: name.trim(), description: description || '', owner_id: req.user.id } });
+  } catch(e) {
+    res.status(500).json({ error: e.message });
+  }
+});
+
+app.get('/api/channels', (req, res) => {
+  const channels = db.prepare('SELECT c.*, u.name as owner_name, u.username as owner_username, (SELECT COUNT(*) FROM channel_members WHERE channel_id = c.id) as member_count, (SELECT COUNT(*) FROM channel_posts WHERE channel_id = c.id) as post_count FROM channels c JOIN users u ON u.id = c.owner_id ORDER BY c.created_at DESC').all();
+  res.json({ channels });
+});
+
+app.get('/api/channels/:id', (req, res) => {
+  const channel = db.prepare('SELECT c.*, u.name as owner_name, u.username as owner_username, (SELECT COUNT(*) FROM channel_members WHERE channel_id = c.id) as member_count FROM channels c JOIN users u ON u.id = c.owner_id WHERE c.id = ?').get(req.params.id);
+  if (!channel) return res.status(404).json({ error: 'Канал не найден' });
+  const members = db.prepare('SELECT u.id, u.name, u.username, u.avatar, cm.role FROM users u JOIN channel_members cm ON cm.user_id = u.id WHERE cm.channel_id = ?').all(req.params.id);
+  channel.members = members;
+  res.json({ channel });
+});
+
+app.post('/api/channels/:id/join', authMiddleware, (req, res) => {
+  const channel = db.prepare('SELECT * FROM channels WHERE id = ?').get(req.params.id);
+  if (!channel) return res.status(404).json({ error: 'Канал не найден' });
+  try {
+    db.prepare('INSERT OR IGNORE INTO channel_members (channel_id, user_id, role) VALUES (?, ?, ?)').run(req.params.id, req.user.id, 'member');
+    res.json({ ok: true });
+  } catch(e) { res.status(500).json({ error: e.message }); }
+});
+
+app.post('/api/channels/:id/leave', authMiddleware, (req, res) => {
+  db.prepare('DELETE FROM channel_members WHERE channel_id = ? AND user_id = ? AND role != ?').run(req.params.id, req.user.id, 'owner');
+  res.json({ ok: true });
+});
+
+app.get('/api/channels/:id/posts', (req, res) => {
+  const posts = db.prepare('SELECT cp.*, u.name as author_name, u.username as author_username, u.avatar as author_avatar FROM channel_posts cp JOIN users u ON u.id = cp.author_id WHERE cp.channel_id = ? ORDER BY cp.created_at DESC LIMIT 100').all(req.params.id);
+  res.json({ posts });
+});
+
+app.post('/api/channels/:id/posts', authMiddleware, (req, res) => {
+  const { text, file_url, file_type, file_name } = req.body;
+  const channel = db.prepare('SELECT * FROM channels WHERE id = ?').get(req.params.id);
+  if (!channel) return res.status(404).json({ error: 'Канал не найден' });
+  // Only owner can post
+  if (channel.owner_id !== req.user.id) return res.status(403).json({ error: 'Только владелец канала может публиковать' });
+  if (!text && !file_url) return res.status(400).json({ error: 'Пустая публикация' });
+  const result = db.prepare('INSERT INTO channel_posts (channel_id, author_id, text, file_url, file_type, file_name) VALUES (?, ?, ?, ?, ?, ?)').run(req.params.id, req.user.id, text || '', file_url || '', file_type || 'text', file_name || '');
+  res.json({ post: { id: result.lastInsertRowid, channel_id: parseInt(req.params.id), author_id: req.user.id, text: text || '', created_at: new Date().toISOString() } });
+});
+
+app.delete('/api/channels/:id', authMiddleware, (req, res) => {
+  const channel = db.prepare('SELECT * FROM channels WHERE id = ?').get(req.params.id);
+  if (!channel) return res.status(404).json({ error: 'Канал не найден' });
+  if (channel.owner_id !== req.user.id && !req.user.is_admin) return res.status(403).json({ error: 'Нет прав' });
+  db.prepare('DELETE FROM channel_posts WHERE channel_id = ?').run(req.params.id);
+  db.prepare('DELETE FROM channel_members WHERE channel_id = ?').run(req.params.id);
+  db.prepare('DELETE FROM channels WHERE id = ?').run(req.params.id);
+  res.json({ ok: true });
+});
+
+app.get('/api/channels/my/list', authMiddleware, (req, res) => {
+  const channels = db.prepare('SELECT c.*, (SELECT COUNT(*) FROM channel_members WHERE channel_id = c.id) as member_count FROM channels c JOIN channel_members cm ON cm.channel_id = c.id WHERE cm.user_id = ? ORDER BY c.created_at DESC').all(req.user.id);
+  res.json({ channels });
+});
+
 // --- ADMIN API ---
 app.get('/api/admin/stats', authMiddleware, adminMiddleware, (req, res) => {
   const users = db.prepare('SELECT COUNT(*) as cnt FROM users').get().cnt;
@@ -389,7 +510,8 @@ app.get('/api/admin/stats', authMiddleware, adminMiddleware, (req, res) => {
   const tracks_approved = db.prepare("SELECT COUNT(*) as cnt FROM tracks WHERE status = 'approved'").get().cnt;
   const tracks_rejected = db.prepare("SELECT COUNT(*) as cnt FROM tracks WHERE status = 'rejected'").get().cnt;
   const friends = db.prepare("SELECT COUNT(*) as cnt FROM friend_requests WHERE status = 'accepted'").get().cnt;
-  res.json({ users, posts, conversations, messages, tracks_pending, tracks_approved, tracks_rejected, friends });
+  const channels_count = db.prepare('SELECT COUNT(*) as cnt FROM channels').get().cnt;
+  res.json({ users, posts, conversations, messages, tracks_pending, tracks_approved, tracks_rejected, friends, channels: channels_count });
 });
 
 app.get('/api/admin/users', authMiddleware, adminMiddleware, (req, res) => {
@@ -428,6 +550,8 @@ app.delete('/api/admin/users/:id', authMiddleware, adminMiddleware, (req, res) =
   db.prepare('DELETE FROM conversation_members WHERE user_id = ?').run(userId);
   db.prepare('DELETE FROM posts WHERE author_id = ?').run(userId);
   db.prepare('DELETE FROM tracks WHERE uploader_id = ?').run(userId);
+  db.prepare('DELETE FROM channel_members WHERE user_id = ?').run(userId);
+  db.prepare('DELETE FROM channel_posts WHERE author_id = ?').run(userId);
   db.prepare('DELETE FROM users WHERE id = ?').run(userId);
   res.json({ ok: true });
 });
@@ -444,7 +568,7 @@ app.post('/api/admin/users/:id/make-admin', authMiddleware, adminMiddleware, (re
 });
 
 // --- HTML маршруты ---
-const htmlPages = ['auth', 'profile', 'users', 'message', 'edit_info', 'music', 'profile_user', 'friends', 'upload', 'admin'];
+const htmlPages = ['auth', 'profile', 'users', 'message', 'edit_info', 'music', 'profile_user', 'friends', 'upload', 'admin', 'channels', 'create_channel'];
 htmlPages.forEach(page => {
   app.get('/' + page, (req, res) => { res.sendFile(path.join(__dirname, 'public', page + '.html')); });
 });
@@ -482,4 +606,8 @@ if (io) {
   });
 }
 
-server.listen(3000, () => console.log('SIAODQQ сервер запущен на http://localhost:3000'));
+const PORT = process.env.PORT || 3000;
+
+server.listen(PORT, () => {
+  console.log("SIAODQQ server running on port " + PORT);
+});

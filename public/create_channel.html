@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SIAODQQ | Создание канала</title>
+    <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="common-styles.css">
+    <style>
+        .input-cap { font-size: 10px; font-weight: 900; text-transform: uppercase; letter-spacing: 0.2em; color: rgba(255,255,255,0.2); margin-bottom: 12px; display: block; }
+        .neo-input { width: 100%; background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.1); border-radius: 16px; padding: 18px 20px; color: #fff; font-size: 14px; outline: none; transition: 0.3s; font-family: 'Inter', sans-serif; }
+        .neo-input:focus { border-color: var(--accent); background: rgba(139, 92, 246, 0.05); }
+        .neo-textarea { width: 100%; background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.1); border-radius: 16px; padding: 18px 20px; color: #fff; font-size: 14px; outline: none; transition: 0.3s; font-family: 'Inter', sans-serif; resize: none; min-height: 100px; }
+        .neo-textarea:focus { border-color: var(--accent); background: rgba(139, 92, 246, 0.05); }
+        .btn-submit { background: #fff; color: #000; width: 100%; padding: 22px; border-radius: 100px; font-weight: 900; text-transform: uppercase; letter-spacing: 0.15em; font-size: 11px; cursor: pointer; border: none; transition: 0.4s; }
+        .btn-submit:hover { background: var(--accent); color: #fff; transform: scale(1.02); box-shadow: 0 20px 40px var(--accent-glow); }
+        .avatar-preview { width: 120px; height: 120px; border-radius: 24px; background: linear-gradient(135deg, var(--accent), #3b82f6); display: flex; align-items: center; justify-content: center; font-size: 48px; cursor: pointer; transition: 0.3s; overflow: hidden; border: 2px solid var(--border); }
+        .avatar-preview:hover { transform: scale(1.05); border-color: var(--accent); }
+        .avatar-preview img { width: 100%; height: 100%; object-fit: cover; }
+        .error-msg { color: #ef4444; font-size: 12px; font-weight: 700; text-align: center; margin-top: 12px; display: none; }
+        .toggle-wrap { display: flex; align-items: center; gap: 12px; cursor: pointer; }
+        .toggle-box { width: 50px; height: 26px; background: rgba(255,255,255,0.1); border-radius: 100px; position: relative; transition: 0.3s; }
+        .toggle-box.active { background: var(--accent); }
+        .toggle-circle { width: 18px; height: 18px; background: #fff; border-radius: 50%; position: absolute; top: 4px; left: 4px; transition: 0.3s; }
+        .toggle-box.active .toggle-circle { left: 28px; }
+    </style>
+</head>
+<body class="pb-20">
+
+    <header class="header-float">
+        <div class="header-float-inner">
+            <a href="index.html" class="header-logo huge-text text-lg">SIAODQQ</a>
+            <div class="header-nav-pills" id="nav-links"></div>
+            <div class="header-actions" id="nav-actions"></div>
+        </div>
+    </header>
+
+    <main class="max-w-[700px] mx-auto pt-32 px-10" style="padding-left: 110px;">
+        <div class="mb-12">
+            <h1 class="huge-text text-7xl leading-[0.8] mb-6">CREATE<br><span class="text-transparent" style="-webkit-text-stroke: 1px white;">CHANNEL</span></h1>
+            <p class="text-[11px] font-black uppercase tracking-[0.3em] opacity-30">Создайте свой информационный канал</p>
+        </div>
+
+        <div class="glass-card p-12">
+            <div class="space-y-10">
+                <div class="flex items-center gap-8">
+                    <div class="avatar-preview" id="avatarPreview" onclick="document.getElementById('avatar-input').click()">📢</div>
+                    <div>
+                        <p class="text-sm font-bold mb-1">Аватар канала</p>
+                        <p class="text-[10px] opacity-30 mb-3">Рекомендуется 500x500px</p>
+                        <button class="text-[10px] font-black uppercase text-purple-400 hover:text-white transition" style="background:none;border:none;cursor:pointer;" onclick="document.getElementById('avatar-input').click()">Выбрать фото</button>
+                    </div>
+                    <input type="file" id="avatar-input" class="hidden" accept="image/*" onchange="previewAvatar(this)">
+                </div>
+
+                <div>
+                    <span class="input-cap">Название канала</span>
+                    <input type="text" id="channelName" class="neo-input" placeholder="Введите название..." maxlength="100">
+                </div>
+
+                <div>
+                    <span class="input-cap">Описание</span>
+                    <textarea id="channelDesc" class="neo-textarea" placeholder="О чём ваш канал..." maxlength="500"></textarea>
+                </div>
+
+                <div>
+                    <span class="input-cap">Настройки</span>
+                    <div class="toggle-wrap" onclick="togglePublic()">
+                        <div class="toggle-box active" id="publicToggle"><div class="toggle-circle"></div></div>
+                        <span class="text-sm font-bold" id="publicLabel">Публичный канал</span>
+                    </div>
+                    <p class="text-[10px] opacity-20 mt-2 ml-16">Публичные каналы видны всем пользователям</p>
+                </div>
+
+                <div class="pt-4">
+                    <button class="btn-submit" onclick="createChannel()">Создать канал</button>
+                    <p id="createError" class="error-msg"></p>
+                </div>
+            </div>
+        </div>
+
+        <div class="mt-6 text-center">
+            <a href="channels.html" class="text-[10px] font-black uppercase tracking-widest opacity-30 hover:opacity-100 transition" style="color:#fff;text-decoration:none;">← Вернуться к каналам</a>
+        </div>
+    </main>
+
+    <script src="common.js"></script>
+    <script>
+        let avatarDataUrl = '';
+        let isPublic = true;
+
+        function previewAvatar(input) {
+            if (input.files && input.files[0]) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    avatarDataUrl = e.target.result;
+                    document.getElementById('avatarPreview').innerHTML = `<img src="${e.target.result}">`;
+                };
+                reader.readAsDataURL(input.files[0]);
+            }
+        }
+
+        function togglePublic() {
+            isPublic = !isPublic;
+            const toggle = document.getElementById('publicToggle');
+            const label = document.getElementById('publicLabel');
+            toggle.classList.toggle('active', isPublic);
+            label.textContent = isPublic ? 'Публичный канал' : 'Приватный канал';
+        }
+
+        function showError(msg) {
+            const el = document.getElementById('createError');
+            el.textContent = msg;
+            el.style.display = 'block';
+            setTimeout(() => { el.style.display = 'none'; }, 5000);
+        }
+
+        async function createChannel() {
+            if (!isLoggedIn()) {
+                showError('Войдите в аккаунт для создания канала');
+                setTimeout(() => { location.href = 'auth.html'; }, 1500);
+                return;
+            }
+
+            const name = document.getElementById('channelName').value.trim();
+            const description = document.getElementById('channelDesc').value.trim();
+
+            if (!name) { showError('Введите название канала'); return; }
+
+            try {
+                const res = await fetch('/api/channels', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + getToken() },
+                    body: JSON.stringify({ name, description, avatar: avatarDataUrl || '', is_public: isPublic })
+                });
+
+                if (!res.ok) {
+                    const errData = await res.json().catch(() => ({}));
+                    throw new Error(errData.error || 'Ошибка создания');
+                }
+
+                const data = await res.json();
+                location.href = 'channels.html';
+            } catch(e) {
+                showError(e.message || 'Ошибка создания канала');
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            if (!requireAuth()) return;
+        });
+    </script>
+</body>
+</html>
