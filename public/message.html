@@ -308,7 +308,7 @@
         let chatChannel = null; // Supabase Realtime channel for current chat
         let callSignalChannel = null; // Supabase Realtime for call signaling
 
-        // Default STUN-only servers (fallback)
+        // Default STUN servers (for direct connectivity)
         const STUN_SERVERS = [
             { urls: 'stun:stun.l.google.com:19302' },
             { urls: 'stun:stun1.l.google.com:19302' },
@@ -317,27 +317,65 @@
             { urls: 'stun:stun4.l.google.com:19302' },
         ];
 
-        // Dynamic ICE servers (will include TURN after fetching)
-        let ICE_SERVERS = [...STUN_SERVERS];
-        let iceServersFetched = false;
+        // Free public TURN servers as fallback (limited bandwidth but works)
+        const FREE_TURN_SERVERS = [
+            {
+                urls: 'turn:openrelay.metered.ca:80',
+                username: 'openrelayproject',
+                credential: 'openrelayproject'
+            },
+            {
+                urls: 'turn:openrelay.metered.ca:443',
+                username: 'openrelayproject',
+                credential: 'openrelayproject'
+            },
+            {
+                urls: 'turn:openrelay.metered.ca:443?transport=tcp',
+                username: 'openrelayproject',
+                credential: 'openrelayproject'
+            },
+            {
+                urls: 'turns:openrelay.metered.ca:443',
+                username: 'openrelayproject',
+                credential: 'openrelayproject'
+            }
+        ];
 
-        // Fetch TURN credentials from Metered free API
-        // User must set METERED_API_KEY in supabase-config.js for TURN relay to work
+        // Dynamic ICE servers (will include TURN after fetching)
+        let ICE_SERVERS = [...STUN_SERVERS, ...FREE_TURN_SERVERS];
+        let iceServersFetched = false;
+        let forceRelay = false; // Set to true if STUN fails repeatedly
+
+        // Fetch TURN credentials from Metered API (higher quality than free public TURN)
         async function fetchTurnServers() {
             if (iceServersFetched) return ICE_SERVERS;
-            // Check if METERED_API_KEY is configured
+            
+            // Always start with free TURN as fallback
+            ICE_SERVERS = [...STUN_SERVERS, ...FREE_TURN_SERVERS];
+            
+            // Try to get premium TURN credentials if API key is configured
             if (typeof METERED_API_KEY !== 'undefined' && METERED_API_KEY) {
                 try {
-                    const resp = await fetch(`https://${METERED_DOMAIN || 'global.relay.metered.ca'}/api/v1/turn/credentials?apiKey=${METERED_API_KEY}`);
+                    const domain = (typeof METERED_DOMAIN !== 'undefined' && METERED_DOMAIN) 
+                        ? METERED_DOMAIN 
+                        : 'global.relay.metered.ca';
+                    const resp = await fetch(`https://${domain}/api/v1/turn/credentials?apiKey=${METERED_API_KEY}`);
                     if (resp.ok) {
                         const servers = await resp.json();
-                        ICE_SERVERS = [...STUN_SERVERS, ...servers];
-                        console.log('TURN servers loaded:', servers.length, 'relays');
+                        // Premium servers go first for better quality
+                        ICE_SERVERS = [...STUN_SERVERS, ...servers, ...FREE_TURN_SERVERS];
+                        console.log('✅ Premium TURN servers loaded:', servers.length, 'relays');
+                    } else {
+                        console.warn('⚠️ Failed to fetch premium TURN, using free TURN servers');
                     }
-                } catch(e) { console.warn('Failed to fetch TURN credentials, using STUN only:', e); }
+                } catch(e) { 
+                    console.warn('⚠️ TURN fetch error, using free TURN servers:', e.message); 
+                }
             } else {
-                console.warn('METERED_API_KEY not set. Calls will use STUN only (may fail behind strict NAT). Get free TURN at https://www.metered.ca/stun-turn');
+                console.log('ℹ️ Using free public TURN servers (openrelay.metered.ca)');
             }
+            
+            console.log('📡 ICE servers configured:', ICE_SERVERS.length, 'total');
             iceServersFetched = true;
             return ICE_SERVERS;
         }
@@ -794,75 +832,141 @@
         // =========== CALLING (WebRTC + Supabase Broadcast) ===========
         function createPeerConnection() {
             if (peerConnection) { peerConnection.close(); peerConnection = null; }
-            const pc = new RTCPeerConnection({ 
+            
+            // Create RTCPeerConnection with proper ICE configuration
+            const config = { 
                 iceServers: ICE_SERVERS,
                 iceCandidatePoolSize: 10,
                 bundlePolicy: 'max-bundle',
                 rtcpMuxPolicy: 'require'
-            });
+            };
+            
+            // Force relay mode if we've had connection failures
+            if (forceRelay) {
+                config.iceTransportPolicy = 'relay';
+                console.log('🔄 Using relay-only mode (TURN)');
+            }
+            
+            const pc = new RTCPeerConnection(config);
+            
+            console.log('📞 PeerConnection created with', ICE_SERVERS.length, 'ICE servers');
 
             pc.ontrack = (event) => {
+                console.log('📥 Remote track received:', event.track.kind);
                 const remoteVid = document.getElementById('remoteVideo');
+                
                 if (event.streams && event.streams[0]) {
                     remoteVid.srcObject = event.streams[0];
+                    console.log('📺 Set remote stream directly');
                 } else {
-                    if (!remoteVid.srcObject) remoteVid.srcObject = new MediaStream();
+                    // Create stream if not provided
+                    if (!remoteVid.srcObject) {
+                        remoteVid.srcObject = new MediaStream();
+                    }
                     remoteVid.srcObject.addTrack(event.track);
+                    console.log('📺 Added track to remote stream');
                 }
+                
                 if (event.track.kind === 'video') {
                     document.getElementById('remoteVideoWrap').style.display = 'block';
                     document.getElementById('callInfoOverlay').style.display = 'none';
                 }
-                const tryPlay = () => { remoteVid.play().catch(() => {}); };
+                
+                // Force play with multiple attempts
+                const tryPlay = () => { 
+                    remoteVid.play().then(() => {
+                        console.log('▶️ Remote video playing');
+                    }).catch(e => {
+                        console.log('⚠️ Play failed, will retry:', e.name);
+                    }); 
+                };
                 tryPlay();
-                setTimeout(tryPlay, 200);
+                setTimeout(tryPlay, 300);
                 setTimeout(tryPlay, 1000);
-                setTimeout(tryPlay, 3000);
+                setTimeout(tryPlay, 2500);
+                setTimeout(tryPlay, 5000);
+                
                 if (event.streams && event.streams[0]) {
-                    event.streams[0].onaddtrack = tryPlay;
+                    event.streams[0].onaddtrack = () => {
+                        console.log('📥 Additional track added to stream');
+                        tryPlay();
+                    };
                 }
             };
 
             pc.onicecandidate = (event) => {
                 if (event.candidate && currentCallTargetId) {
+                    console.log('🧊 Sending ICE candidate:', event.candidate.type, event.candidate.protocol);
                     sendSignal(currentCallTargetId, 'ice_candidate', { candidate: event.candidate });
                 }
             };
 
-            // Log ICE gathering state for debugging
             pc.onicegatheringstatechange = () => {
-                console.log('ICE gathering state:', pc.iceGatheringState);
+                console.log('🧊 ICE gathering state:', pc.iceGatheringState);
             };
 
             pc.oniceconnectionstatechange = () => {
                 const state = pc.iceConnectionState;
-                console.log('ICE connection state:', state);
+                console.log('🔌 ICE connection state:', state);
+                
                 if (state === 'connected' || state === 'completed') {
                     document.getElementById('callStatus').textContent = 'Подключено';
                     document.getElementById('callStatus').style.color = '#10b981';
                     iceRestartAttempts = 0;
+                    forceRelay = false; // Reset relay mode on success
+                    
                     const remoteVid = document.getElementById('remoteVideo');
-                    if (remoteVid.srcObject) remoteVid.play().catch(() => {});
+                    if (remoteVid.srcObject) {
+                        remoteVid.play().catch(() => {});
+                    }
+                    
+                    // Log connection stats
+                    setTimeout(() => {
+                        if (pc.getStats) {
+                            pc.getStats().then(stats => {
+                                stats.forEach(report => {
+                                    if (report.type === 'candidate-pair' && report.state === 'succeeded') {
+                                        console.log('✅ Connected via:', report.remoteCandidateId);
+                                    }
+                                    if (report.type === 'remote-candidate') {
+                                        console.log('📍 Remote candidate:', report.candidateType, report.protocol);
+                                    }
+                                });
+                            });
+                        }
+                    }, 2000);
+                    
+                } else if (state === 'checking') {
+                    document.getElementById('callStatus').textContent = 'Подключение...';
+                    document.getElementById('callStatus').style.color = '#f59e0b';
+                    
                 } else if (state === 'disconnected') {
                     document.getElementById('callStatus').textContent = 'Переподключение...';
                     document.getElementById('callStatus').style.color = '#f59e0b';
-                    // Auto-retry after short delay
+                    
                     setTimeout(() => {
                         if (pc.iceConnectionState === 'disconnected' && iceRestartAttempts < MAX_ICE_RESTART_ATTEMPTS) {
                             iceRestartAttempts++;
-                            console.log('ICE restart attempt', iceRestartAttempts);
+                            console.log('🔄 ICE restart attempt', iceRestartAttempts);
                             if (pc.restartIce) pc.restartIce();
                         }
                     }, 3000);
+                    
                 } else if (state === 'failed') {
                     if (iceRestartAttempts < MAX_ICE_RESTART_ATTEMPTS) {
                         iceRestartAttempts++;
                         document.getElementById('callStatus').textContent = `Переподключение (${iceRestartAttempts}/${MAX_ICE_RESTART_ATTEMPTS})...`;
                         document.getElementById('callStatus').style.color = '#f59e0b';
-                        console.log('ICE failed, restart attempt', iceRestartAttempts);
+                        console.log('❌ ICE failed, restart attempt', iceRestartAttempts);
+                        
+                        // On second failure, try forcing relay mode
+                        if (iceRestartAttempts >= 2 && !forceRelay) {
+                            console.log('🔄 Switching to relay-only mode');
+                            forceRelay = true;
+                        }
+                        
                         if (pc.restartIce) {
                             pc.restartIce();
-                            // Create new offer with ICE restart
                             pc.createOffer({ iceRestart: true }).then(offer => {
                                 return pc.setLocalDescription(offer);
                             }).then(() => {
@@ -877,14 +981,14 @@
                             }).catch(e => console.error('ICE restart offer error:', e));
                         }
                     } else {
-                        document.getElementById('callStatus').textContent = 'Не удалось подключиться. Возможно нужен TURN сервер.';
+                        document.getElementById('callStatus').textContent = 'Не удалось подключиться. Проверьте интернет.';
                         document.getElementById('callStatus').style.color = '#ef4444';
                     }
                 }
             };
 
             pc.onconnectionstatechange = () => {
-                console.log('Connection state:', pc.connectionState);
+                console.log('📶 Connection state:', pc.connectionState);
             };
 
             pc.onnegotiationneeded = () => {};
