@@ -12,75 +12,23 @@
         body { overflow-y: scroll; min-height: 100vh; }
         .bg-glow { position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; }
         .blob { position: absolute; width: 600px; height: 600px; background: radial-gradient(circle, rgba(139, 92, 246, 0.12) 0%, transparent 70%); border-radius: 50%; filter: blur(80px); transition: transform 0.8s cubic-bezier(0.2, 0, 0.2, 1); }
-        
-        /* Fixed input styles - more visible */
-        .input-block {
-            width: 100%;
-            background: rgba(255, 255, 255, 0.04);
-            border: 1px solid rgba(255, 255, 255, 0.15);
-            border-radius: 14px;
-            padding: 14px 18px;
-            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-            display: flex;
-            align-items: center;
-        }
-        .input-block:focus-within {
-            border-color: var(--accent);
-            background: rgba(139, 92, 246, 0.06);
-            box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.15), 0 0 20px rgba(139, 92, 246, 0.1);
-        }
-        .input-block input,
-        .input-block textarea,
-        .input-block select {
-            background: transparent !important;
-            border: none !important;
-            width: 100% !important;
-            outline: none !important;
-            box-shadow: none !important;
-            color: #fff !important;
-            font-size: 14px !important;
-            padding: 0 !important;
-            margin: 0 !important;
-            font-family: 'Inter', sans-serif !important;
-            line-height: 1.5 !important;
-            -webkit-appearance: none !important;
-        }
-        .input-block input::placeholder,
-        .input-block textarea::placeholder {
-            color: rgba(255, 255, 255, 0.25) !important;
-        }
-        .input-block input[type="email"],
-        .input-block input[type="password"],
-        .input-block input[type="text"] {
-            height: auto !important;
-            min-height: unset !important;
-        }
-        
+        .input-block { width: 100%; background: rgba(255, 255, 255, 0.04); border: 1px solid rgba(255, 255, 255, 0.15); border-radius: 14px; padding: 14px 18px; transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); display: flex; align-items: center; }
+        .input-block:focus-within { border-color: var(--accent); background: rgba(139, 92, 246, 0.06); box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.15), 0 0 20px rgba(139, 92, 246, 0.1); }
+        .input-block input, .input-block textarea, .input-block select { background: transparent !important; border: none !important; width: 100% !important; outline: none !important; box-shadow: none !important; color: #fff !important; font-size: 14px !important; padding: 0 !important; margin: 0 !important; font-family: 'Inter', sans-serif !important; line-height: 1.5 !important; -webkit-appearance: none !important; }
+        .input-block input::placeholder, .input-block textarea::placeholder { color: rgba(255, 255, 255, 0.25) !important; }
+        .input-block input[type="email"], .input-block input[type="password"], .input-block input[type="text"] { height: auto !important; min-height: unset !important; }
         .auth-label { display: block; font-size: 10px; font-weight: 900; text-transform: uppercase; letter-spacing: 0.1em; color: rgba(255, 255, 255, 0.4); margin-bottom: 8px; margin-left: 4px; }
         .btn-primary { background: #fff; color: #000; padding: 16px; border-radius: 14px; font-weight: 900; text-transform: uppercase; font-size: 11px; letter-spacing: 0.1em; width: 100%; transition: all 0.3s; border: none; cursor: pointer; font-family: 'Inter', sans-serif; }
         .btn-primary:hover { background: var(--accent); color: #fff; box-shadow: 0 10px 20px rgba(139, 92, 246, 0.3); }
         .info-section { border-top: 1px solid var(--border); margin-top: 100px; padding-top: 60px; }
         .feature-card { padding: 30px; height: 100%; }
-        input:-webkit-autofill,
-        input:-webkit-autofill:hover,
-        input:-webkit-autofill:focus,
-        input:-webkit-autofill:active {
-            -webkit-text-fill-color: #fff !important;
-            -webkit-box-shadow: 0 0 0px 1000px rgba(10, 10, 10, 1) inset !important;
-            box-shadow: 0 0 0px 1000px rgba(10, 10, 10, 1) inset !important;
-            transition: background-color 5000s ease-in-out 0s;
-            caret-color: #fff !important;
-        }
+        input:-webkit-autofill, input:-webkit-autofill:hover, input:-webkit-autofill:focus, input:-webkit-autofill:active { -webkit-text-fill-color: #fff !important; -webkit-box-shadow: 0 0 0px 1000px rgba(10, 10, 10, 1) inset !important; box-shadow: 0 0 0px 1000px rgba(10, 10, 10, 1) inset !important; transition: background-color 5000s ease-in-out 0s; caret-color: #fff !important; }
         #auth-error { background: rgba(239, 68, 68, 0.1); border: 1px solid rgba(239, 68, 68, 0.3); color: #ef4444; padding: 10px 16px; border-radius: 12px; font-size: 12px; font-weight: 700; display: none; margin-bottom: 12px; }
         input[type="checkbox"] { width: 16px; height: 16px; accent-color: var(--accent); cursor: pointer; }
-        @media (max-width: 768px) {
-            main { padding-left: 16px !important; padding-right: 16px !important; }
-            h1 { font-size: 3rem !important; }
-        }
+        @media (max-width: 768px) { main { padding-left: 16px !important; padding-right: 16px !important; } h1 { font-size: 3rem !important; } }
     </style>
 </head>
 <body>
-
     <header class="header-float">
         <div class="header-float-inner">
             <a href="index.html" class="header-logo huge-text text-lg">SIAODQQ</a>
@@ -88,12 +36,10 @@
             <div class="header-actions" id="nav-actions"></div>
         </div>
     </header>
-
     <div class="bg-glow">
         <div class="blob" id="blob-1" style="top: -10%; left: -10%;"></div>
         <div class="blob" id="blob-2" style="bottom: -10%; right: -10%; background: radial-gradient(circle, rgba(59, 130, 246, 0.08) 0%, transparent 70%);"></div>
     </div>
-
     <main class="max-w-[1400px] mx-auto pt-32 pb-20 px-10 relative z-10">
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
             <div class="lg:col-span-7 flex flex-col gap-8 lg:sticky lg:top-32">
@@ -102,14 +48,8 @@
                     <p class="text-lg opacity-40 max-w-lg leading-relaxed font-light italic">SIAODQQ — это не просто социальная сеть. Это экосистема для тех, кто ценит эстетику, приватность и передовые технологии.</p>
                 </div>
                 <div class="grid grid-cols-2 gap-4 reveal">
-                    <div class="glass p-6">
-                        <h3 class="huge-text text-3xl mb-1">99.9%</h3>
-                        <p class="text-[10px] uppercase font-black opacity-30 tracking-widest">Uptime</p>
-                    </div>
-                    <div class="glass p-6 border-purple-500/20 bg-purple-500/5">
-                        <h3 class="huge-text text-3xl mb-1">E2E</h3>
-                        <p class="text-[10px] uppercase font-black opacity-30 tracking-widest">Шифрование</p>
-                    </div>
+                    <div class="glass p-6"><h3 class="huge-text text-3xl mb-1">99.9%</h3><p class="text-[10px] uppercase font-black opacity-30 tracking-widest">Uptime</p></div>
+                    <div class="glass p-6 border-purple-500/20 bg-purple-500/5"><h3 class="huge-text text-3xl mb-1">E2E</h3><p class="text-[10px] uppercase font-black opacity-30 tracking-widest">Шифрование</p></div>
                     <div class="glass p-8 col-span-2">
                         <p class="text-[10px] uppercase font-black opacity-30 tracking-widest mb-6">Присоединились недавно</p>
                         <div class="flex items-center gap-4">
@@ -123,7 +63,6 @@
                     </div>
                 </div>
             </div>
-
             <div class="lg:col-span-5 flex justify-center lg:justify-end">
                 <div class="glass p-10 w-full max-w-[460px] reveal" id="auth-card">
                     <div class="mb-10">
@@ -133,27 +72,13 @@
                     <div id="auth-error"></div>
                     <form class="space-y-5" id="form" onsubmit="return false;" autocomplete="off">
                         <div id="reg-fields" class="hidden space-y-5">
-                            <div>
-                                <label class="auth-label">Ваше имя</label>
-                                <div class="input-block"><input type="text" id="inp-name" placeholder="Александр" autocomplete="off"></div>
-                            </div>
-                            <div>
-                                <label class="auth-label">Никнейм</label>
-                                <div class="input-block"><input type="text" id="inp-username" placeholder="@siaodqq_hero" autocomplete="off"></div>
-                            </div>
+                            <div><label class="auth-label">Ваше имя</label><div class="input-block"><input type="text" id="inp-name" placeholder="Александр" autocomplete="off"></div></div>
+                            <div><label class="auth-label">Никнейм</label><div class="input-block"><input type="text" id="inp-username" placeholder="@siaodqq_hero" autocomplete="off"></div></div>
                         </div>
-                        <div>
-                            <label class="auth-label">Email</label>
-                            <div class="input-block"><input type="email" id="inp-email" placeholder="mail@example.com" autocomplete="off"></div>
-                        </div>
-                        <div>
-                            <label class="auth-label">Пароль</label>
-                            <div class="input-block"><input type="password" id="inp-password" placeholder="••••••••••••" autocomplete="off"></div>
-                        </div>
+                        <div><label class="auth-label">Email</label><div class="input-block"><input type="email" id="inp-email" placeholder="mail@example.com" autocomplete="off"></div></div>
+                        <div><label class="auth-label">Пароль</label><div class="input-block"><input type="password" id="inp-password" placeholder="••••••••••••" autocomplete="off"></div></div>
                         <div class="flex justify-between items-center py-2">
-                            <label class="flex items-center gap-2 text-[10px] uppercase font-bold opacity-30 cursor-pointer hover:opacity-100 transition">
-                                <input type="checkbox"> Запомнить
-                            </label>
+                            <label class="flex items-center gap-2 text-[10px] uppercase font-bold opacity-30 cursor-pointer hover:opacity-100 transition"><input type="checkbox"> Запомнить</label>
                             <a href="#" class="text-[10px] uppercase font-bold opacity-30 hover:opacity-100 transition" style="text-decoration:none; color:#fff;">Забыли пароль?</a>
                         </div>
                         <button type="button" class="btn-primary" id="auth-submit" onclick="submitAuth()">Продолжить</button>
@@ -165,28 +90,14 @@
                 </div>
             </div>
         </div>
-
         <div class="info-section">
             <h2 class="huge-text text-5xl mb-12 text-center">Почему мы?</h2>
             <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
-                <div class="glass feature-card">
-                    <div class="w-12 h-12 bg-white/5 rounded-2xl flex items-center justify-center mb-6 text-purple-500 font-black">01</div>
-                    <h4 class="huge-text text-xl mb-4">Приватность</h4>
-                    <p class="text-sm opacity-40 leading-relaxed">Ваши данные принадлежат только вам.</p>
-                </div>
-                <div class="glass feature-card">
-                    <div class="w-12 h-12 bg-white/5 rounded-2xl flex items-center justify-center mb-6 text-purple-500 font-black">02</div>
-                    <h4 class="huge-text text-xl mb-4">Дизайн</h4>
-                    <p class="text-sm opacity-40 leading-relaxed">Уникальный интерфейс нового поколения.</p>
-                </div>
-                <div class="glass feature-card">
-                    <div class="w-12 h-12 bg-white/5 rounded-2xl flex items-center justify-center mb-6 text-purple-500 font-black">03</div>
-                    <h4 class="huge-text text-xl mb-4">Скорость</h4>
-                    <p class="text-sm opacity-40 leading-relaxed">Мгновенный отклик системы.</p>
-                </div>
+                <div class="glass feature-card"><div class="w-12 h-12 bg-white/5 rounded-2xl flex items-center justify-center mb-6 text-purple-500 font-black">01</div><h4 class="huge-text text-xl mb-4">Приватность</h4><p class="text-sm opacity-40 leading-relaxed">Ваши данные принадлежат только вам.</p></div>
+                <div class="glass feature-card"><div class="w-12 h-12 bg-white/5 rounded-2xl flex items-center justify-center mb-6 text-purple-500 font-black">02</div><h4 class="huge-text text-xl mb-4">Дизайн</h4><p class="text-sm opacity-40 leading-relaxed">Уникальный интерфейс нового поколения.</p></div>
+                <div class="glass feature-card"><div class="w-12 h-12 bg-white/5 rounded-2xl flex items-center justify-center mb-6 text-purple-500 font-black">03</div><h4 class="huge-text text-xl mb-4">Скорость</h4><p class="text-sm opacity-40 leading-relaxed">Мгновенный отклик системы.</p></div>
             </div>
         </div>
-
         <footer class="mt-40 pt-10 border-t border-white/5 flex flex-col md:flex-row justify-between items-center gap-6">
             <div class="huge-text text-xl opacity-20">SIAODQQ // 2024</div>
             <div class="flex gap-8 text-[10px] font-black uppercase tracking-[0.2em] opacity-30">
@@ -196,17 +107,14 @@
             </div>
         </footer>
     </main>
-
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="supabase-config.js"></script>
     <script src="common.js"></script>
     <script>
         document.addEventListener('DOMContentLoaded', () => {
             const token = localStorage.getItem('siaodqq_token');
-            if (token && token !== "undefined" && token !== "null") {
-                location.href = 'index.html';
-                return;
-            }
+            if (token && token !== "undefined" && token !== "null") { location.href = 'index.html'; return; }
         });
-
         const blob1 = document.getElementById('blob-1');
         const blob2 = document.getElementById('blob-2');
         window.addEventListener('mousemove', (e) => {
@@ -215,55 +123,43 @@
             gsap.to(blob1, { x: x, y: y, duration: 2, ease: "power2.out" });
             gsap.to(blob2, { x: -x, y: -y, duration: 2, ease: "power2.out" });
         });
-
         gsap.to(".reveal", { opacity: 1, y: 0, duration: 1, stagger: 0.2, ease: "power3.out" });
-
         let isLogin = true;
         function toggleAuth() {
             const tl = gsap.timeline();
-            tl.to("#form, #form-title, #form-subtitle", {
-                opacity: 0, y: 10, duration: 0.3,
-                onComplete: () => {
-                    isLogin = !isLogin;
-                    document.getElementById('form-title').innerText = isLogin ? "Войти" : "Регистрация";
-                    document.getElementById('form-subtitle').innerText = isLogin ? "Контроль доступа SIAODQQ" : "Станьте частью будущего";
-                    document.getElementById('toggle-text').innerText = isLogin ? "Нет аккаунта?" : "Уже в системе?";
-                    document.getElementById('toggle-btn').innerText = isLogin ? "Создать" : "Войти";
-                    document.getElementById('reg-fields').classList.toggle('hidden', isLogin);
-                    hideError();
-                }
-            });
+            tl.to("#form, #form-title, #form-subtitle", { opacity: 0, y: 10, duration: 0.3, onComplete: () => {
+                isLogin = !isLogin;
+                document.getElementById('form-title').innerText = isLogin ? "Войти" : "Регистрация";
+                document.getElementById('form-subtitle').innerText = isLogin ? "Контроль доступа SIAODQQ" : "Станьте частью будущего";
+                document.getElementById('toggle-text').innerText = isLogin ? "Нет аккаунта?" : "Уже в системе?";
+                document.getElementById('toggle-btn').innerText = isLogin ? "Создать" : "Войти";
+                document.getElementById('reg-fields').classList.toggle('hidden', isLogin);
+                hideError();
+            }});
             tl.to("#form, #form-title, #form-subtitle", { opacity: 1, y: 0, duration: 0.4 });
         }
-
         function showError(msg) { const el = document.getElementById('auth-error'); el.textContent = msg; el.style.display = 'block'; }
         function hideError() { document.getElementById('auth-error').style.display = 'none'; }
-
         async function submitAuth() {
             hideError();
             const email = document.getElementById('inp-email').value.trim();
             const password = document.getElementById('inp-password').value;
             if (!email || !password) return showError('Заполните все поля');
-
             if (isLogin) {
                 try {
-                    const res = await fetch('/api/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email, password }) });
-                    const data = await res.json();
-                    if (!res.ok) return showError(data.error);
+                    const data = await API.login(email, password);
                     setAuth(data.token, data.user);
                     location.href = 'index.html';
-                } catch(e) { showError('Ошибка сервера'); }
+                } catch(e) { showError(e.message || 'Ошибка сервера'); }
             } else {
                 const name = document.getElementById('inp-name').value.trim();
                 const username = document.getElementById('inp-username').value.trim();
                 if (!name || !username) return showError('Заполните все поля');
                 try {
-                    const res = await fetch('/api/register', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name, username, email, password }) });
-                    const data = await res.json();
-                    if (!res.ok) return showError(data.error);
+                    const data = await API.register(name, username, email, password);
                     setAuth(data.token, data.user);
                     location.href = 'index.html';
-                } catch(e) { showError('Ошибка сервера'); }
+                } catch(e) { showError(e.message || 'Ошибка сервера'); }
             }
         }
     </script>

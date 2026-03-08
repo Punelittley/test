@@ -26,12 +26,7 @@
         <div class="glass-card mb-8">
             <div class="flex flex-col lg:flex-row items-center lg:items-end gap-10">
                 <div class="avatar-main"><img id="profile-avatar" src="https://api.dicebear.com/7.x/avataaars/svg?seed=Alexander" alt="Avatar"></div>
-                <div class="flex-1 text-center lg:text-left">
-                    <div class="flex flex-col lg:flex-row justify-between items-center lg:items-end gap-6">
-                        <div><h1 class="huge-text text-6xl lg:text-8xl" id="profile-name">...</h1><p class="text-purple-400 font-black uppercase tracking-[0.4em] text-[12px] mt-4" id="profile-tagline">...</p></div>
-                        <button onclick="location.href='edit_info.html'" class="bg-white text-black px-12 py-4 rounded-full font-black uppercase text-[10px] hover:bg-purple-500 hover:text-white transition duration-500 border-none cursor-pointer">Редактировать</button>
-                    </div>
-                </div>
+                <div class="flex-1 text-center lg:text-left"><div class="flex flex-col lg:flex-row justify-between items-center lg:items-end gap-6"><div><h1 class="huge-text text-6xl lg:text-8xl" id="profile-name">...</h1><p class="text-purple-400 font-black uppercase tracking-[0.4em] text-[12px] mt-4" id="profile-tagline">...</p></div><button onclick="location.href='edit_info.html'" class="bg-white text-black px-12 py-4 rounded-full font-black uppercase text-[10px] hover:bg-purple-500 hover:text-white transition duration-500 border-none cursor-pointer">Редактировать</button></div></div>
             </div>
             <div class="grid grid-cols-2 lg:grid-cols-4 gap-8 mt-16 pt-16 border-t border-white/5">
                 <div><span class="text-[10px] opacity-30 font-bold uppercase tracking-widest">Просмотры</span><p class="text-3xl font-black mt-1 tracking-tighter">1.2M</p></div>
@@ -51,6 +46,8 @@
             </div>
         </div>
     </main>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="supabase-config.js"></script>
     <script src="common.js"></script>
     <script>
         document.addEventListener('DOMContentLoaded', () => {
@@ -68,7 +65,7 @@
             loadMyPosts(); loadMyFriends();
         });
         async function loadMyFriends() {
-            try { const r = await fetch('/api/friends',{headers:{'Authorization':'Bearer '+getToken()}}); const d = await r.json(); const f = d.friends||[];
+            try { const d = await API.getFriends(getToken()); const f = d.friends||[];
                 document.getElementById('stat-friends').textContent = f.length;
                 const g = document.getElementById('friends-grid');
                 g.innerHTML = f.length === 0 ? '<div class="friend-avatar bg-white/5 flex items-center justify-center text-[10px] opacity-30">Пусто</div>' : f.slice(0,5).map(u=>`<img src="${u.avatar||`https://api.dicebear.com/7.x/avataaars/svg?seed=${u.username}`}" class="friend-avatar bg-white/5 cursor-pointer" onclick="location.href='profile_user.html?user=${u.username}'" title="${u.name}">`).join('');
@@ -76,7 +73,7 @@
         }
         async function loadMyPosts() {
             const user = getUser(); if (!user) return;
-            try { const r = await fetch('/api/posts?userId='+user.id); const d = await r.json(); const p = d.posts||[];
+            try { const d = await API.getPosts(user.id, getToken()); const p = d.posts||[];
                 document.getElementById('stat-posts').textContent = p.length; renderPosts(p);
             } catch(e){ document.getElementById('userPosts').innerHTML = '<div class="glass-card"><div class="flex items-center justify-center py-16"><p class="text-sm opacity-30 uppercase font-bold tracking-widest">Пока нет публикаций</p></div></div>'; }
         }
@@ -85,7 +82,7 @@
             if (!posts.length) { c.innerHTML = '<div class="glass-card"><div class="flex items-center justify-center py-16"><p class="text-sm opacity-30 uppercase font-bold tracking-widest">Пока нет публикаций</p></div></div>'; return; }
             c.innerHTML = posts.map(p => { const av = p.author_avatar||`https://api.dicebear.com/7.x/avataaars/svg?seed=${p.author_username}`; return `<div class="glass-card mb-6"><div class="flex items-center gap-4 mb-8"><div class="w-12 h-12 rounded-2xl overflow-hidden bg-gradient-to-br from-indigo-500 to-purple-600"><img src="${av}" class="w-full h-full object-cover"></div><div><p class="font-bold">${p.author_name}</p><p class="text-[10px] opacity-30 font-bold uppercase">${getTimeAgo(p.created_at)}</p></div></div><p class="text-[18px] leading-relaxed text-white/90">${escapeHtml(p.text)}</p></div>`; }).join('');
         }
-        async function createPost() { const t = document.getElementById('postText'); const text = t.value.trim(); if(!text) return; try { const r = await fetch('/api/posts',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+getToken()},body:JSON.stringify({text})}); if(r.ok){t.value='';loadMyPosts();} } catch(e){} }
+        async function createPost() { const t = document.getElementById('postText'); const text = t.value.trim(); if(!text) return; try { await API.createPost(getToken(), text); t.value=''; loadMyPosts(); } catch(e){} }
         function getTimeAgo(d){const now=new Date(),date=new Date(d),diff=Math.floor((now-date)/1000);if(diff<60)return'только что';if(diff<3600)return Math.floor(diff/60)+' мин. назад';if(diff<86400)return Math.floor(diff/3600)+' ч. назад';return Math.floor(diff/86400)+' дн. назад';}
         function escapeHtml(t){const d=document.createElement('div');d.textContent=t;return d.innerHTML;}
     </script>

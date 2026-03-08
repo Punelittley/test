@@ -27,271 +27,62 @@
         .member-avatar:hover { border-color: var(--accent); }
         .loading-spinner { display: inline-block; width: 30px; height: 30px; border: 3px solid rgba(255,255,255,0.1); border-top-color: var(--accent); border-radius: 50%; animation: spin 0.8s linear infinite; }
         @keyframes spin { to { transform: rotate(360deg); } }
-        @media (max-width: 768px) {
-            main { padding-left: 16px !important; padding-right: 16px !important; }
-            .channel-banner { height: 200px; border-radius: 20px; }
-            .channel-avatar { width: 80px; height: 80px; border-radius: 20px; margin-top: -40px; }
-        }
+        @media (max-width: 768px) { main { padding-left: 16px !important; padding-right: 16px !important; } .channel-banner { height: 200px; border-radius: 20px; } .channel-avatar { width: 80px; height: 80px; border-radius: 20px; margin-top: -40px; } }
     </style>
 </head>
 <body>
-
-    <header class="header-float">
-        <div class="header-float-inner">
-            <a href="index.html" class="header-logo huge-text text-lg">SIAODQQ</a>
-            <div class="header-nav-pills" id="nav-links"></div>
-            <div class="header-actions" id="nav-actions"></div>
-        </div>
-    </header>
-
-    <div class="bg-glow">
-        <div class="blob" style="top: -10%; left: -10%;"></div>
-        <div class="blob" style="bottom: 10%; right: 10%; background: radial-gradient(circle, rgba(59, 130, 246, 0.07) 0%, transparent 70%);"></div>
-    </div>
-
+    <header class="header-float"><div class="header-float-inner"><a href="index.html" class="header-logo huge-text text-lg">SIAODQQ</a><div class="header-nav-pills" id="nav-links"></div><div class="header-actions" id="nav-actions"></div></div></header>
+    <div class="bg-glow"><div class="blob" style="top: -10%; left: -10%;"></div><div class="blob" style="bottom: 10%; right: 10%; background: radial-gradient(circle, rgba(59, 130, 246, 0.07) 0%, transparent 70%);"></div></div>
     <main class="max-w-[1200px] mx-auto pt-28 px-6 pb-20 relative z-10" style="padding-left: 110px;">
-        <div id="channelContent">
-            <div class="text-center py-20"><div class="loading-spinner"></div></div>
-        </div>
+        <div id="channelContent"><div class="text-center py-20"><div class="loading-spinner"></div></div></div>
     </main>
-
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="supabase-config.js"></script>
     <script src="common.js"></script>
     <script>
-        let channelData = null;
-        let channelPosts = [];
-        let isMember = false;
-        let isOwner = false;
-
-        // Default channels for non-API channels
-        const defaultChannels = {
-            "NEURAL_CORE": { name: "NEURAL_CORE", desc: "Главный хаб новостей ИИ и нейросетей.", subs: "2.4M", gradient: "linear-gradient(45deg, #4f46e5, #9333ea)" },
-            "UI_DARKNESS": { name: "UI_DARKNESS", desc: "Эстетика темных интерфейсов и премиального UX.", subs: "840k", gradient: "linear-gradient(45deg, #1e1b4b, #312e81)" },
-            "CODE_RUNNERS": { name: "CODE_RUNNERS", desc: "Сообщество хакеров и разработчиков систем.", subs: "1.2M", gradient: "linear-gradient(45deg, #065f46, #059669)" },
-            "AUDIO_VISUAL": { name: "AUDIO_VISUAL", desc: "Синтез звука и генеративного искусства.", subs: "560k", gradient: "linear-gradient(45deg, #9f1239, #e11d48)" },
-            "BLOCK_STAY": { name: "BLOCK_STAY", desc: "Децентрализация и будущее Web3 технологий.", subs: "310k", gradient: "linear-gradient(45deg, #b45309, #f59e0b)" },
-            "SPACE_X_FANS": { name: "SPACE_X_FANS", desc: "Марс, ракеты и будущее человечества.", subs: "4.5M", gradient: "linear-gradient(45deg, #111827, #374151)" },
-            "MINIMAL_LIFE": { name: "MINIMAL_LIFE", desc: "Философия минимализма в коде и жизни.", subs: "90k", gradient: "linear-gradient(45deg, #444, #000)" },
-            "NEO_TOKYO": { name: "NEO_TOKYO", desc: "Культура киберпанка и неоновая ночная жизнь.", subs: "770k", gradient: "linear-gradient(45deg, #701a75, #4a044e)" }
-        };
-
-        function getTimeAgo(dateStr) {
-            const now = new Date();
-            const date = new Date(dateStr);
-            const diff = Math.floor((now - date) / 1000);
-            if (diff < 60) return 'только что';
-            if (diff < 3600) return Math.floor(diff / 60) + ' мин. назад';
-            if (diff < 86400) return Math.floor(diff / 3600) + ' ч. назад';
-            return Math.floor(diff / 86400) + ' дн. назад';
-        }
-
-        function escapeHtml(text) {
-            const div = document.createElement('div');
-            div.textContent = text;
-            return div.innerHTML;
-        }
+        let channelData = null, channelPosts = [], isMember = false, isOwner = false;
+        const defaultChannels = { "NEURAL_CORE": { name: "NEURAL_CORE", desc: "Главный хаб новостей ИИ и нейросетей.", subs: "2.4M", gradient: "linear-gradient(45deg, #4f46e5, #9333ea)" }, "UI_DARKNESS": { name: "UI_DARKNESS", desc: "Эстетика темных интерфейсов и премиального UX.", subs: "840k", gradient: "linear-gradient(45deg, #1e1b4b, #312e81)" }, "CODE_RUNNERS": { name: "CODE_RUNNERS", desc: "Сообщество хакеров и разработчиков систем.", subs: "1.2M", gradient: "linear-gradient(45deg, #065f46, #059669)" }, "AUDIO_VISUAL": { name: "AUDIO_VISUAL", desc: "Синтез звука и генеративного искусства.", subs: "560k", gradient: "linear-gradient(45deg, #9f1239, #e11d48)" }, "BLOCK_STAY": { name: "BLOCK_STAY", desc: "Децентрализация и будущее Web3 технологий.", subs: "310k", gradient: "linear-gradient(45deg, #b45309, #f59e0b)" }, "SPACE_X_FANS": { name: "SPACE_X_FANS", desc: "Марс, ракеты и будущее человечества.", subs: "4.5M", gradient: "linear-gradient(45deg, #111827, #374151)" }, "MINIMAL_LIFE": { name: "MINIMAL_LIFE", desc: "Философия минимализма в коде и жизни.", subs: "90k", gradient: "linear-gradient(45deg, #444, #000)" }, "NEO_TOKYO": { name: "NEO_TOKYO", desc: "Культура киберпанка и неоновая ночная жизнь.", subs: "770k", gradient: "linear-gradient(45deg, #701a75, #4a044e)" } };
+        function getTimeAgo(dateStr) { const now=new Date(),date=new Date(dateStr),diff=Math.floor((now-date)/1000);if(diff<60)return'только что';if(diff<3600)return Math.floor(diff/60)+' мин. назад';if(diff<86400)return Math.floor(diff/3600)+' ч. назад';return Math.floor(diff/86400)+' дн. назад'; }
+        function escapeHtml(text) { const div=document.createElement('div');div.textContent=text;return div.innerHTML; }
 
         async function loadChannel() {
             const params = new URLSearchParams(location.search);
-            const channelId = params.get('id');
-            const channelName = params.get('name');
+            const channelId = params.get('id'), channelName = params.get('name');
             const container = document.getElementById('channelContent');
-
-            // Default (non-API) channel
-            if (!channelId && channelName) {
-                const def = defaultChannels[channelName];
-                if (def) {
-                    renderDefaultChannel(def, container);
-                } else {
-                    container.innerHTML = '<div class="glass-card text-center py-16"><p class="text-sm opacity-30 font-bold uppercase">Канал не найден</p><a href="channels.html" style="color:var(--accent);" class="text-xs mt-4 block">← Назад к каналам</a></div>';
-                }
-                return;
-            }
-
-            if (!channelId) {
-                container.innerHTML = '<div class="glass-card text-center py-16"><p class="text-sm opacity-30">Канал не указан</p><a href="channels.html" style="color:var(--accent);" class="text-xs mt-4 block">← Назад к каналам</a></div>';
-                return;
-            }
-
+            if (!channelId && channelName) { const def = defaultChannels[channelName]; if (def) renderDefaultChannel(def, container); else container.innerHTML = '<div class="glass-card text-center py-16"><p class="text-sm opacity-30 font-bold uppercase">Канал не найден</p><a href="channels.html" style="color:var(--accent);" class="text-xs mt-4 block">← Назад</a></div>'; return; }
+            if (!channelId) { container.innerHTML = '<div class="glass-card text-center py-16"><p class="text-sm opacity-30">Канал не указан</p><a href="channels.html" style="color:var(--accent);" class="text-xs mt-4 block">← Назад</a></div>'; return; }
             try {
-                const res = await fetch(`/api/channels/${channelId}`);
-                if (!res.ok) throw new Error('Not found');
-                const data = await res.json();
+                const data = await API.getChannel(channelId);
                 channelData = data.channel;
-
                 const me = getUser();
                 isOwner = me && channelData.owner_id === me.id;
                 isMember = channelData.members?.some(m => m.id === me?.id) || false;
-
-                // Load posts
-                const postsRes = await fetch(`/api/channels/${channelId}/posts`);
-                const postsData = await postsRes.json();
+                const postsData = await API.getChannelPosts(channelId);
                 channelPosts = postsData.posts || [];
-
                 renderAPIChannel(container);
-            } catch(e) {
-                container.innerHTML = '<div class="glass-card text-center py-16"><p class="text-sm opacity-30 font-bold uppercase">Канал не найден</p><a href="channels.html" style="color:var(--accent);" class="text-xs mt-4 block">← Назад к каналам</a></div>';
-            }
+            } catch(e) { container.innerHTML = '<div class="glass-card text-center py-16"><p class="text-sm opacity-30 font-bold uppercase">Канал не найден</p><a href="channels.html" style="color:var(--accent);" class="text-xs mt-4 block">← Назад</a></div>'; }
         }
 
-        function renderDefaultChannel(ch, container) {
-            container.innerHTML = `
-                <div class="channel-banner mb-4">
-                    <div class="channel-banner-bg" style="${ch.gradient}; width:100%; height:100%;"></div>
-                    <div class="channel-banner-overlay"></div>
-                </div>
-                <div class="px-4">
-                    <div class="channel-avatar" style="background: ${ch.gradient}; display:flex; align-items:center; justify-content:center;">
-                        <img src="https://api.dicebear.com/7.x/shapes/svg?seed=${ch.name}" alt="${ch.name}">
-                    </div>
-                    <div class="mt-6 mb-8">
-                        <h1 class="huge-text text-4xl md:text-5xl mb-2">${ch.name}</h1>
-                        <p class="text-purple-400 text-xs font-black uppercase tracking-[0.2em] mb-4">${ch.subs} Subscribers</p>
-                        <p class="text-sm opacity-40 max-w-xl">${ch.desc}</p>
-                    </div>
-                    <div class="glass-card text-center py-16">
-                        <p class="text-sm opacity-30 font-bold uppercase mb-2">Это демонстрационный канал</p>
-                        <p class="text-xs opacity-20">Контент появится в будущих обновлениях</p>
-                    </div>
-                </div>
-                <div class="mt-6">
-                    <a href="channels.html" class="text-xs text-purple-400 font-bold uppercase hover:text-white transition" style="text-decoration:none;">← Назад к каналам</a>
-                </div>
-            `;
-        }
+        function renderDefaultChannel(ch, container) { container.innerHTML = `<div class="channel-banner mb-4"><div class="channel-banner-bg" style="${ch.gradient}; width:100%; height:100%;"></div><div class="channel-banner-overlay"></div></div><div class="px-4"><div class="channel-avatar" style="background: ${ch.gradient}; display:flex; align-items:center; justify-content:center;"><img src="https://api.dicebear.com/7.x/shapes/svg?seed=${ch.name}" alt="${ch.name}"></div><div class="mt-6 mb-8"><h1 class="huge-text text-4xl md:text-5xl mb-2">${ch.name}</h1><p class="text-purple-400 text-xs font-black uppercase tracking-[0.2em] mb-4">${ch.subs} Subscribers</p><p class="text-sm opacity-40 max-w-xl">${ch.desc}</p></div><div class="glass-card text-center py-16"><p class="text-sm opacity-30 font-bold uppercase mb-2">Это демонстрационный канал</p><p class="text-xs opacity-20">Контент появится в будущих обновлениях</p></div></div><div class="mt-6"><a href="channels.html" class="text-xs text-purple-400 font-bold uppercase hover:text-white transition" style="text-decoration:none;">← Назад к каналам</a></div>`; }
 
         function renderAPIChannel(container) {
-            const ch = channelData;
-            const avatar = ch.avatar || `https://api.dicebear.com/7.x/shapes/svg?seed=${ch.name}`;
-            const gradient = 'linear-gradient(45deg, #4f46e5, #9333ea)';
-            const me = getUser();
-
-            let actionBtn = '';
-            if (isOwner) {
-                actionBtn = '<span class="text-xs font-black uppercase tracking-widest text-purple-400">Владелец</span>';
-            } else if (isMember) {
-                actionBtn = `<button class="btn-leave" onclick="leaveChannel(${ch.id})">Отписаться</button>`;
-            } else {
-                actionBtn = `<button class="btn-join" onclick="joinChannel(${ch.id})">Подписаться</button>`;
-            }
-
-            let postForm = '';
-            if (isOwner) {
-                postForm = `
-                    <div class="glass-card mb-8 post-create-area">
-                        <div class="flex gap-4">
-                            <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-500 to-purple-600 shrink-0"></div>
-                            <textarea id="channelPostText" rows="2" placeholder="Напишите пост для канала..."></textarea>
-                        </div>
-                        <div class="flex justify-end mt-4 pt-4 border-t border-white/5">
-                            <button class="btn-create px-8" onclick="createChannelPost()">Опубликовать</button>
-                        </div>
-                    </div>
-                `;
-            }
-
-            let postsHtml = '';
-            if (channelPosts.length === 0) {
-                postsHtml = '<div class="glass-card text-center py-12"><p class="text-xs opacity-30 uppercase font-bold">Пока нет публикаций</p></div>';
-            } else {
-                postsHtml = channelPosts.map(p => {
-                    const pAvatar = p.author_avatar || `https://api.dicebear.com/7.x/avataaars/svg?seed=${p.author_username}`;
-                    let content = `<p class="text-base leading-relaxed text-white/90">${escapeHtml(p.text)}</p>`;
-                    if (p.file_url && p.file_type === 'image') {
-                        content += `<img src="${p.file_url}" class="mt-4 rounded-2xl max-h-[400px] object-cover w-full" alt="image">`;
-                    }
-                    return `
-                        <div class="glass-card post-card mb-4">
-                            <div class="flex items-center gap-3 mb-4">
-                                <div class="w-10 h-10 rounded-xl overflow-hidden bg-gradient-to-br from-indigo-500 to-purple-600">
-                                    <img src="${pAvatar}" class="w-full h-full object-cover">
-                                </div>
-                                <div>
-                                    <p class="font-bold text-sm">${p.author_name}</p>
-                                    <p class="text-[10px] opacity-30 font-bold uppercase">${getTimeAgo(p.created_at)}</p>
-                                </div>
-                            </div>
-                            ${content}
-                        </div>
-                    `;
-                }).join('');
-            }
-
-            // Members list
-            let membersHtml = '';
-            if (ch.members && ch.members.length > 0) {
-                membersHtml = `
-                    <div class="glass-card mb-8">
-                        <h4 class="text-[10px] font-black uppercase tracking-[0.2em] mb-4 opacity-30">Участники (${ch.member_count || ch.members.length})</h4>
-                        <div class="flex flex-wrap gap-2">
-                            ${ch.members.slice(0, 20).map(m => {
-                                const mAvatar = m.avatar || `https://api.dicebear.com/7.x/avataaars/svg?seed=${m.username}`;
-                                return `<img src="${mAvatar}" class="member-avatar" title="${m.name} (${m.role})" onclick="location.href='profile_user.html?user=${encodeURIComponent(m.username)}'">`;
-                            }).join('')}
-                        </div>
-                    </div>
-                `;
-            }
-
-            container.innerHTML = `
-                <div class="channel-banner mb-4">
-                    <div class="channel-banner-bg" style="${gradient}; width:100%; height:100%;"></div>
-                    <div class="channel-banner-overlay"></div>
-                </div>
-                <div class="px-4">
-                    <div class="channel-avatar">
-                        <img src="${avatar}" alt="${ch.name}">
-                    </div>
-                    <div class="flex flex-col md:flex-row justify-between items-start md:items-end gap-4 mt-6 mb-8">
-                        <div>
-                            <h1 class="huge-text text-4xl md:text-5xl mb-2">${ch.name}</h1>
-                            <p class="text-purple-400 text-xs font-black uppercase tracking-[0.2em] mb-2">${ch.member_count || 0} подписчиков</p>
-                            <p class="text-sm opacity-40 max-w-xl">${ch.description || ''}</p>
-                            <p class="text-xs opacity-20 mt-2">Создатель: ${ch.owner_name || 'Unknown'}</p>
-                        </div>
-                        <div>${actionBtn}</div>
-                    </div>
-                    ${membersHtml}
-                    ${postForm}
-                    <h3 class="text-xs font-black uppercase tracking-[0.2em] opacity-30 mb-4">Публикации</h3>
-                    ${postsHtml}
-                </div>
-                <div class="mt-6 px-4">
-                    <a href="channels.html" class="text-xs text-purple-400 font-bold uppercase hover:text-white transition" style="text-decoration:none;">← Назад к каналам</a>
-                </div>
-            `;
+            const ch = channelData, avatar = ch.avatar || `https://api.dicebear.com/7.x/shapes/svg?seed=${ch.name}`, gradient = 'linear-gradient(45deg, #4f46e5, #9333ea)';
+            let actionBtn = isOwner ? '<span class="text-xs font-black uppercase tracking-widest text-purple-400">Владелец</span>' : isMember ? `<button class="btn-leave" onclick="leaveChannel(${ch.id})">Отписаться</button>` : `<button class="btn-join" onclick="joinChannel(${ch.id})">Подписаться</button>`;
+            let postForm = isOwner ? `<div class="glass-card mb-8 post-create-area"><div class="flex gap-4"><div class="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-500 to-purple-600 shrink-0"></div><textarea id="channelPostText" rows="2" placeholder="Напишите пост для канала..."></textarea></div><div class="flex justify-end mt-4 pt-4 border-t border-white/5"><button class="btn-create px-8" onclick="createChannelPost()">Опубликовать</button></div></div>` : '';
+            let postsHtml = channelPosts.length === 0 ? '<div class="glass-card text-center py-12"><p class="text-xs opacity-30 uppercase font-bold">Пока нет публикаций</p></div>' : channelPosts.map(p => { const pAvatar = p.author_avatar || `https://api.dicebear.com/7.x/avataaars/svg?seed=${p.author_username}`; let content = `<p class="text-base leading-relaxed text-white/90">${escapeHtml(p.text)}</p>`; if (p.file_url && p.file_type === 'image') content += `<img src="${p.file_url}" class="mt-4 rounded-2xl max-h-[400px] object-cover w-full" alt="image">`; return `<div class="glass-card post-card mb-4"><div class="flex items-center gap-3 mb-4"><div class="w-10 h-10 rounded-xl overflow-hidden bg-gradient-to-br from-indigo-500 to-purple-600"><img src="${pAvatar}" class="w-full h-full object-cover"></div><div><p class="font-bold text-sm">${p.author_name}</p><p class="text-[10px] opacity-30 font-bold uppercase">${getTimeAgo(p.created_at)}</p></div></div>${content}</div>`; }).join('');
+            let membersHtml = (ch.members && ch.members.length > 0) ? `<div class="glass-card mb-8"><h4 class="text-[10px] font-black uppercase tracking-[0.2em] mb-4 opacity-30">Участники (${ch.member_count || ch.members.length})</h4><div class="flex flex-wrap gap-2">${ch.members.slice(0, 20).map(m => { const mAvatar = m.avatar || `https://api.dicebear.com/7.x/avataaars/svg?seed=${m.username}`; return `<img src="${mAvatar}" class="member-avatar" title="${m.name} (${m.role})" onclick="location.href='profile_user.html?user=${encodeURIComponent(m.username)}'">`; }).join('')}</div></div>` : '';
+            container.innerHTML = `<div class="channel-banner mb-4"><div class="channel-banner-bg" style="${gradient}; width:100%; height:100%;"></div><div class="channel-banner-overlay"></div></div><div class="px-4"><div class="channel-avatar"><img src="${avatar}" alt="${ch.name}"></div><div class="flex flex-col md:flex-row justify-between items-start md:items-end gap-4 mt-6 mb-8"><div><h1 class="huge-text text-4xl md:text-5xl mb-2">${ch.name}</h1><p class="text-purple-400 text-xs font-black uppercase tracking-[0.2em] mb-2">${ch.member_count || 0} подписчиков</p><p class="text-sm opacity-40 max-w-xl">${ch.description || ''}</p><p class="text-xs opacity-20 mt-2">Создатель: ${ch.owner_name || 'Unknown'}</p></div><div>${actionBtn}</div></div>${membersHtml}${postForm}<h3 class="text-xs font-black uppercase tracking-[0.2em] opacity-30 mb-4">Публикации</h3>${postsHtml}</div><div class="mt-6 px-4"><a href="channels.html" class="text-xs text-purple-400 font-bold uppercase hover:text-white transition" style="text-decoration:none;">← Назад к каналам</a></div>`;
         }
 
-        async function joinChannel(id) {
-            try {
-                await fetch(`/api/channels/${id}/join`, { method: 'POST', headers: { 'Authorization': 'Bearer ' + getToken() } });
-                loadChannel();
-            } catch(e) {}
-        }
-
-        async function leaveChannel(id) {
-            try {
-                await fetch(`/api/channels/${id}/leave`, { method: 'POST', headers: { 'Authorization': 'Bearer ' + getToken() } });
-                loadChannel();
-            } catch(e) {}
-        }
-
+        async function joinChannel(id) { try { await API.joinChannel(getToken(), id); loadChannel(); } catch(e) {} }
+        async function leaveChannel(id) { try { await API.leaveChannel(getToken(), id); loadChannel(); } catch(e) {} }
         async function createChannelPost() {
             const textarea = document.getElementById('channelPostText');
             const text = textarea.value.trim();
             if (!text) return;
-            const params = new URLSearchParams(location.search);
-            const channelId = params.get('id');
-            try {
-                await fetch(`/api/channels/${channelId}/posts`, {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + getToken() },
-                    body: JSON.stringify({ text })
-                });
-                textarea.value = '';
-                loadChannel();
-            } catch(e) { console.error('Ошибка публикации'); }
+            const channelId = new URLSearchParams(location.search).get('id');
+            try { await API.createChannelPost(getToken(), channelId, text); textarea.value = ''; loadChannel(); } catch(e) { console.error('Ошибка публикации'); }
         }
-
         document.addEventListener('DOMContentLoaded', loadChannel);
     </script>
 </body>

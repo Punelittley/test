@@ -8,23 +8,10 @@
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="stylesheet" href="common-styles.css">
     <style>
-        .bg-glow {
-            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
-            z-index: 0; pointer-events: none;
-        }
-        .blob {
-            position: absolute; width: 600px; height: 600px;
-            background: radial-gradient(circle, rgba(139, 92, 246, 0.1) 0%, transparent 70%);
-            border-radius: 50%; filter: blur(80px);
-        }
-        .post-img {
-            width: 100%; height: 450px; object-fit: cover;
-            border-radius: 24px; filter: brightness(0.9);
-        }
-        .post-create-area textarea {
-            background: transparent; border: none; width: 100%; resize: none; color: #fff;
-            font-size: 16px; outline: none; font-family: 'Inter', sans-serif;
-        }
+        .bg-glow { position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; }
+        .blob { position: absolute; width: 600px; height: 600px; background: radial-gradient(circle, rgba(139, 92, 246, 0.1) 0%, transparent 70%); border-radius: 50%; filter: blur(80px); }
+        .post-img { width: 100%; height: 450px; object-fit: cover; border-radius: 24px; filter: brightness(0.9); }
+        .post-create-area textarea { background: transparent; border: none; width: 100%; resize: none; color: #fff; font-size: 16px; outline: none; font-family: 'Inter', sans-serif; }
         .post-create-area textarea::placeholder { color: rgba(255,255,255,0.2); }
         .story-avatar { width: 70px; height: 70px; border-radius: 50%; padding: 3px; background: linear-gradient(45deg, var(--accent), #3b82f6); cursor: pointer; transition: 0.3s; flex-shrink: 0; }
         .story-avatar:hover { transform: scale(1.1); }
@@ -34,273 +21,55 @@
     </style>
 </head>
 <body>
-
-    <header class="header-float">
-        <div class="header-float-inner">
-            <a href="index.html" class="header-logo huge-text text-lg">SIAODQQ</a>
-            <div class="header-nav-pills" id="nav-links"></div>
-            <div class="header-actions" id="nav-actions"></div>
-        </div>
-    </header>
-
-    <div class="bg-glow">
-        <div class="blob" style="top: -10%; left: -10%;"></div>
-        <div class="blob" style="bottom: 10%; right: 10%; background: radial-gradient(circle, rgba(59, 130, 246, 0.07) 0%, transparent 70%);"></div>
-    </div>
-
+    <header class="header-float"><div class="header-float-inner"><a href="index.html" class="header-logo huge-text text-lg">SIAODQQ</a><div class="header-nav-pills" id="nav-links"></div><div class="header-actions" id="nav-actions"></div></div></header>
+    <div class="bg-glow"><div class="blob" style="top: -10%; left: -10%;"></div><div class="blob" style="bottom: 10%; right: 10%; background: radial-gradient(circle, rgba(59, 130, 246, 0.07) 0%, transparent 70%);"></div></div>
     <main class="max-w-[1600px] mx-auto pt-24 px-10 pb-20 relative z-10 grid grid-cols-1 xl:grid-cols-[300px_1fr_300px] gap-8" style="padding-left: 110px;">
-        
-        <!-- Left Sidebar -->
         <aside class="hidden xl:block space-y-6 sticky top-28" style="align-self:start;">
-            <div class="glass p-6">
-                <h4 class="text-[10px] font-black uppercase tracking-[0.2em] mb-6 opacity-30">Навигация</h4>
-                <div class="space-y-3">
-                    <a href="index.html" class="flex items-center gap-3 text-sm font-bold text-purple-400 hover:text-white transition" style="text-decoration:none;">
-                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"></path></svg>
-                        Лента
-                    </a>
-                    <a href="friends.html" class="flex items-center gap-3 text-sm font-bold opacity-40 hover:opacity-100 transition" style="text-decoration:none;color:#fff;">
-                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
-                        Друзья
-                    </a>
-                    <a href="music.html" class="flex items-center gap-3 text-sm font-bold opacity-40 hover:opacity-100 transition" style="text-decoration:none;color:#fff;">
-                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-width="2" d="M9 19V6l12-3v13M9 19c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zm12-3c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2z"></path></svg>
-                        Музыка
-                    </a>
-                    <a href="users.html" class="flex items-center gap-3 text-sm font-bold opacity-40 hover:opacity-100 transition" style="text-decoration:none;color:#fff;">
-                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"></path></svg>
-                        Люди
-                    </a>
-                </div>
-            </div>
-            <div class="glass p-6">
-                <h4 class="text-[10px] font-black uppercase tracking-[0.2em] mb-6 opacity-30">Тренды</h4>
-                <div class="flex flex-wrap gap-2">
-                    <span class="trending-tag">#SIAODQQ</span>
-                    <span class="trending-tag">#Design</span>
-                    <span class="trending-tag">#Neural</span>
-                    <span class="trending-tag">#Future</span>
-                    <span class="trending-tag">#Code</span>
-                </div>
-            </div>
+            <div class="glass p-6"><h4 class="text-[10px] font-black uppercase tracking-[0.2em] mb-6 opacity-30">Навигация</h4><div class="space-y-3"><a href="index.html" class="flex items-center gap-3 text-sm font-bold text-purple-400 hover:text-white transition" style="text-decoration:none;"><svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"></path></svg>Лента</a><a href="friends.html" class="flex items-center gap-3 text-sm font-bold opacity-40 hover:opacity-100 transition" style="text-decoration:none;color:#fff;"><svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>Друзья</a><a href="music.html" class="flex items-center gap-3 text-sm font-bold opacity-40 hover:opacity-100 transition" style="text-decoration:none;color:#fff;"><svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-width="2" d="M9 19V6l12-3v13M9 19c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zm12-3c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2z"></path></svg>Музыка</a><a href="users.html" class="flex items-center gap-3 text-sm font-bold opacity-40 hover:opacity-100 transition" style="text-decoration:none;color:#fff;"><svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"></path></svg>Люди</a></div></div>
+            <div class="glass p-6"><h4 class="text-[10px] font-black uppercase tracking-[0.2em] mb-6 opacity-30">Тренды</h4><div class="flex flex-wrap gap-2"><span class="trending-tag">#SIAODQQ</span><span class="trending-tag">#Design</span><span class="trending-tag">#Neural</span><span class="trending-tag">#Future</span><span class="trending-tag">#Code</span></div></div>
         </aside>
-
-        <!-- Main Feed -->
         <div class="space-y-8">
-            <!-- Stories -->
-            <div class="glass p-6">
-                <div class="flex gap-5 overflow-x-auto pb-2" id="storiesRow">
-                    <div class="flex flex-col items-center gap-2 flex-shrink-0">
-                        <div class="story-avatar" style="background: rgba(255,255,255,0.1); border: 2px dashed rgba(255,255,255,0.2);">
-                            <div class="w-full h-full rounded-full bg-black/50 flex items-center justify-center">
-                                <svg class="w-6 h-6 opacity-40" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-width="2" d="M12 4v16m8-8H4"></path></svg>
-                            </div>
-                        </div>
-                        <span class="text-[9px] font-bold opacity-30 uppercase">Ваша</span>
-                    </div>
-                    <div class="flex flex-col items-center gap-2 flex-shrink-0">
-                        <div class="story-avatar"><img src="https://api.dicebear.com/7.x/avataaars/svg?seed=Elena"></div>
-                        <span class="text-[9px] font-bold opacity-50">Елена</span>
-                    </div>
-                    <div class="flex flex-col items-center gap-2 flex-shrink-0">
-                        <div class="story-avatar"><img src="https://api.dicebear.com/7.x/avataaars/svg?seed=Max"></div>
-                        <span class="text-[9px] font-bold opacity-50">Макс</span>
-                    </div>
-                    <div class="flex flex-col items-center gap-2 flex-shrink-0">
-                        <div class="story-avatar"><img src="https://api.dicebear.com/7.x/avataaars/svg?seed=Anna"></div>
-                        <span class="text-[9px] font-bold opacity-50">Анна</span>
-                    </div>
-                    <div class="flex flex-col items-center gap-2 flex-shrink-0">
-                        <div class="story-avatar"><img src="https://api.dicebear.com/7.x/avataaars/svg?seed=Dmitry"></div>
-                        <span class="text-[9px] font-bold opacity-50">Дмитрий</span>
-                    </div>
-                    <div class="flex flex-col items-center gap-2 flex-shrink-0">
-                        <div class="story-avatar"><img src="https://api.dicebear.com/7.x/avataaars/svg?seed=Sophia"></div>
-                        <span class="text-[9px] font-bold opacity-50">София</span>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Создание поста -->
-            <div class="glass p-8 post-create-area" id="postCreateArea" style="display:none;">
-                <div class="flex gap-5">
-                    <div class="w-12 h-12 rounded-2xl bg-neutral-800 shrink-0 overflow-hidden">
-                        <img id="feed-avatar" src="https://api.dicebear.com/7.x/avataaars/svg?seed=Siaodqq" alt="Avatar" class="w-full h-full object-cover">
-                    </div>
-                    <textarea id="feedPostText" rows="2" placeholder="О чем вы думаете?"></textarea>
-                </div>
-                <div class="flex justify-end mt-6 pt-6 border-t border-white/5">
-                    <button class="btn-create px-8" onclick="createFeedPost()">Опубликовать</button>
-                </div>
-            </div>
-
-            <!-- Посты -->
-            <div id="feedPosts">
-                <div class="glass p-8 text-center">
-                    <p class="text-xs opacity-30 uppercase font-bold">Загрузка ленты...</p>
-                </div>
-            </div>
+            <div class="glass p-6"><div class="flex gap-5 overflow-x-auto pb-2" id="storiesRow"><div class="flex flex-col items-center gap-2 flex-shrink-0"><div class="story-avatar" style="background: rgba(255,255,255,0.1); border: 2px dashed rgba(255,255,255,0.2);"><div class="w-full h-full rounded-full bg-black/50 flex items-center justify-center"><svg class="w-6 h-6 opacity-40" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-width="2" d="M12 4v16m8-8H4"></path></svg></div></div><span class="text-[9px] font-bold opacity-30 uppercase">Ваша</span></div><div class="flex flex-col items-center gap-2 flex-shrink-0"><div class="story-avatar"><img src="https://api.dicebear.com/7.x/avataaars/svg?seed=Elena"></div><span class="text-[9px] font-bold opacity-50">Елена</span></div><div class="flex flex-col items-center gap-2 flex-shrink-0"><div class="story-avatar"><img src="https://api.dicebear.com/7.x/avataaars/svg?seed=Max"></div><span class="text-[9px] font-bold opacity-50">Макс</span></div><div class="flex flex-col items-center gap-2 flex-shrink-0"><div class="story-avatar"><img src="https://api.dicebear.com/7.x/avataaars/svg?seed=Anna"></div><span class="text-[9px] font-bold opacity-50">Анна</span></div><div class="flex flex-col items-center gap-2 flex-shrink-0"><div class="story-avatar"><img src="https://api.dicebear.com/7.x/avataaars/svg?seed=Dmitry"></div><span class="text-[9px] font-bold opacity-50">Дмитрий</span></div><div class="flex flex-col items-center gap-2 flex-shrink-0"><div class="story-avatar"><img src="https://api.dicebear.com/7.x/avataaars/svg?seed=Sophia"></div><span class="text-[9px] font-bold opacity-50">София</span></div></div></div>
+            <div class="glass p-8 post-create-area" id="postCreateArea" style="display:none;"><div class="flex gap-5"><div class="w-12 h-12 rounded-2xl bg-neutral-800 shrink-0 overflow-hidden"><img id="feed-avatar" src="https://api.dicebear.com/7.x/avataaars/svg?seed=Siaodqq" alt="Avatar" class="w-full h-full object-cover"></div><textarea id="feedPostText" rows="2" placeholder="О чем вы думаете?"></textarea></div><div class="flex justify-end mt-6 pt-6 border-t border-white/5"><button class="btn-create px-8" onclick="createFeedPost()">Опубликовать</button></div></div>
+            <div id="feedPosts"><div class="glass p-8 text-center"><p class="text-xs opacity-30 uppercase font-bold">Загрузка ленты...</p></div></div>
         </div>
-
-        <!-- Right Sidebar -->
         <aside class="hidden xl:block space-y-6 sticky top-28" style="align-self:start;">
-            <div class="glass p-6">
-                <h4 class="text-[10px] font-black uppercase tracking-[0.2em] mb-8 opacity-30">Сейчас в сети</h4>
-                <div class="space-y-6" id="onlineUsers">
-                    <div class="flex items-center gap-4 group cursor-pointer">
-                        <div class="relative">
-                            <div class="w-10 h-10 rounded-xl bg-neutral-800 overflow-hidden">
-                                <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=Elena" alt="User">
-                            </div>
-                            <div class="absolute -bottom-1 -right-1 w-3.5 h-3.5 bg-purple-500 border-[3px] border-[#030303] rounded-full shadow-[0_0_10px_rgba(139,92,246,0.5)]"></div>
-                        </div>
-                        <div>
-                            <p class="text-[13px] font-bold group-hover:text-purple-400 transition">Елена_Визуал</p>
-                            <p class="text-[10px] opacity-20 uppercase font-black tracking-tighter">Дизайнер</p>
-                        </div>
-                    </div>
-                    <div class="flex items-center gap-4 group cursor-pointer">
-                        <div class="relative">
-                            <div class="w-10 h-10 rounded-xl bg-neutral-800 overflow-hidden">
-                                <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=Max" alt="User">
-                            </div>
-                            <div class="absolute -bottom-1 -right-1 w-3.5 h-3.5 bg-green-500 border-[3px] border-[#030303] rounded-full"></div>
-                        </div>
-                        <div>
-                            <p class="text-[13px] font-bold group-hover:text-purple-400 transition">Макс_Код</p>
-                            <p class="text-[10px] opacity-20 uppercase font-black tracking-tighter">Разработчик</p>
-                        </div>
-                    </div>
-                    <div class="flex items-center gap-4 group cursor-pointer">
-                        <div class="relative">
-                            <div class="w-10 h-10 rounded-xl bg-neutral-800 overflow-hidden">
-                                <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=Anna" alt="User">
-                            </div>
-                            <div class="absolute -bottom-1 -right-1 w-3.5 h-3.5 bg-green-500 border-[3px] border-[#030303] rounded-full"></div>
-                        </div>
-                        <div>
-                            <p class="text-[13px] font-bold group-hover:text-purple-400 transition">Анна_Арт</p>
-                            <p class="text-[10px] opacity-20 uppercase font-black tracking-tighter">Художник</p>
-                        </div>
-                    </div>
-                </div>
-            </div>
-            <div class="glass p-6">
-                <h4 class="text-[10px] font-black uppercase tracking-[0.2em] mb-6 opacity-30">Рекомендуем</h4>
-                <div class="space-y-4" id="suggestedUsers">
-                    <div class="flex items-center gap-3">
-                        <div class="w-10 h-10 rounded-xl bg-neutral-800 overflow-hidden"><img src="https://api.dicebear.com/7.x/avataaars/svg?seed=Dmitry" class="w-full h-full object-cover"></div>
-                        <div class="flex-1 min-w-0"><p class="text-[12px] font-bold truncate">Дмитрий_Про</p><p class="text-[9px] opacity-20 uppercase font-black">Фотограф</p></div>
-                        <button class="text-[8px] font-black uppercase px-3 py-1 rounded-full bg-white/5 border border-white/10 hover:border-purple-500 transition" style="color:#fff;cursor:pointer;">+ Друг</button>
-                    </div>
-                    <div class="flex items-center gap-3">
-                        <div class="w-10 h-10 rounded-xl bg-neutral-800 overflow-hidden"><img src="https://api.dicebear.com/7.x/avataaars/svg?seed=Sophia" class="w-full h-full object-cover"></div>
-                        <div class="flex-1 min-w-0"><p class="text-[12px] font-bold truncate">София_Мьюзик</p><p class="text-[9px] opacity-20 uppercase font-black">Музыкант</p></div>
-                        <button class="text-[8px] font-black uppercase px-3 py-1 rounded-full bg-white/5 border border-white/10 hover:border-purple-500 transition" style="color:#fff;cursor:pointer;">+ Друг</button>
-                    </div>
-                </div>
-            </div>
+            <div class="glass p-6"><h4 class="text-[10px] font-black uppercase tracking-[0.2em] mb-8 opacity-30">Сейчас в сети</h4><div class="space-y-6" id="onlineUsers"><div class="flex items-center gap-4 group cursor-pointer"><div class="relative"><div class="w-10 h-10 rounded-xl bg-neutral-800 overflow-hidden"><img src="https://api.dicebear.com/7.x/avataaars/svg?seed=Elena" alt="User"></div><div class="absolute -bottom-1 -right-1 w-3.5 h-3.5 bg-purple-500 border-[3px] border-[#030303] rounded-full shadow-[0_0_10px_rgba(139,92,246,0.5)]"></div></div><div><p class="text-[13px] font-bold group-hover:text-purple-400 transition">Елена_Визуал</p><p class="text-[10px] opacity-20 uppercase font-black tracking-tighter">Дизайнер</p></div></div><div class="flex items-center gap-4 group cursor-pointer"><div class="relative"><div class="w-10 h-10 rounded-xl bg-neutral-800 overflow-hidden"><img src="https://api.dicebear.com/7.x/avataaars/svg?seed=Max" alt="User"></div><div class="absolute -bottom-1 -right-1 w-3.5 h-3.5 bg-green-500 border-[3px] border-[#030303] rounded-full"></div></div><div><p class="text-[13px] font-bold group-hover:text-purple-400 transition">Макс_Код</p><p class="text-[10px] opacity-20 uppercase font-black tracking-tighter">Разработчик</p></div></div><div class="flex items-center gap-4 group cursor-pointer"><div class="relative"><div class="w-10 h-10 rounded-xl bg-neutral-800 overflow-hidden"><img src="https://api.dicebear.com/7.x/avataaars/svg?seed=Anna" alt="User"></div><div class="absolute -bottom-1 -right-1 w-3.5 h-3.5 bg-green-500 border-[3px] border-[#030303] rounded-full"></div></div><div><p class="text-[13px] font-bold group-hover:text-purple-400 transition">Анна_Арт</p><p class="text-[10px] opacity-20 uppercase font-black tracking-tighter">Художник</p></div></div></div></div>
+            <div class="glass p-6"><h4 class="text-[10px] font-black uppercase tracking-[0.2em] mb-6 opacity-30">Рекомендуем</h4><div class="space-y-4" id="suggestedUsers"><div class="flex items-center gap-3"><div class="w-10 h-10 rounded-xl bg-neutral-800 overflow-hidden"><img src="https://api.dicebear.com/7.x/avataaars/svg?seed=Dmitry" class="w-full h-full object-cover"></div><div class="flex-1 min-w-0"><p class="text-[12px] font-bold truncate">Дмитрий_Про</p><p class="text-[9px] opacity-20 uppercase font-black">Фотограф</p></div><button class="text-[8px] font-black uppercase px-3 py-1 rounded-full bg-white/5 border border-white/10 hover:border-purple-500 transition" style="color:#fff;cursor:pointer;">+ Друг</button></div><div class="flex items-center gap-3"><div class="w-10 h-10 rounded-xl bg-neutral-800 overflow-hidden"><img src="https://api.dicebear.com/7.x/avataaars/svg?seed=Sophia" class="w-full h-full object-cover"></div><div class="flex-1 min-w-0"><p class="text-[12px] font-bold truncate">София_Мьюзик</p><p class="text-[9px] opacity-20 uppercase font-black">Музыкант</p></div><button class="text-[8px] font-black uppercase px-3 py-1 rounded-full bg-white/5 border border-white/10 hover:border-purple-500 transition" style="color:#fff;cursor:pointer;">+ Друг</button></div></div></div>
         </aside>
     </main>
-
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="supabase-config.js"></script>
     <script src="common.js"></script>
     <script>
-        function getTimeAgo(dateStr) {
-            const now = new Date();
-            const date = new Date(dateStr);
-            const diff = Math.floor((now - date) / 1000);
-            if (diff < 60) return 'только что';
-            if (diff < 3600) return Math.floor(diff / 60) + ' мин. назад';
-            if (diff < 86400) return Math.floor(diff / 3600) + ' ч. назад';
-            return Math.floor(diff / 86400) + ' дн. назад';
-        }
-
-        function escapeHtml(text) {
-            const div = document.createElement('div');
-            div.textContent = text;
-            return div.innerHTML;
-        }
-
+        function getTimeAgo(dateStr) { const now=new Date(),date=new Date(dateStr),diff=Math.floor((now-date)/1000);if(diff<60)return'только что';if(diff<3600)return Math.floor(diff/60)+' мин. назад';if(diff<86400)return Math.floor(diff/3600)+' ч. назад';return Math.floor(diff/86400)+' дн. назад'; }
+        function escapeHtml(text) { const div=document.createElement('div');div.textContent=text;return div.innerHTML; }
         document.addEventListener('DOMContentLoaded', () => {
             const user = getUser();
-            if (user) {
-                const avatarEl = document.getElementById('feed-avatar');
-                if (avatarEl) {
-                    avatarEl.src = user.avatar || `https://api.dicebear.com/7.x/avataaars/svg?seed=${user.username}`;
-                }
-                document.getElementById('postCreateArea').style.display = 'block';
-            }
+            if (user) { const avatarEl = document.getElementById('feed-avatar'); if (avatarEl) avatarEl.src = user.avatar || `https://api.dicebear.com/7.x/avataaars/svg?seed=${user.username}`; document.getElementById('postCreateArea').style.display = 'block'; }
             loadFeed();
         });
-
         async function loadFeed() {
             try {
-                const res = await fetch('/api/posts');
-                const data = await res.json();
+                const data = await API.getPosts(null, getToken());
                 renderFeedPosts(data.posts || []);
             } catch(e) {
-                document.getElementById('feedPosts').innerHTML = `
-                    <div class="glass p-8">
-                        <div class="flex items-center justify-between mb-6">
-                            <div class="flex items-center gap-4">
-                                <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-indigo-500 to-purple-600 shadow-lg shadow-purple-500/20"></div>
-                                <div>
-                                    <p class="font-bold text-[16px]">Артём Версаль</p>
-                                    <p class="text-[10px] opacity-30 font-bold uppercase tracking-widest">15 минут назад</p>
-                                </div>
-                            </div>
-                        </div>
-                        <p class="text-[18px] leading-relaxed mb-8 text-white/90">SIAODQQ задает новый стандарт взаимодействия. Мы создаем пространство, где дизайн — это способ мыслить.</p>
-                        <img src="https://images.unsplash.com/photo-1614850523296-d8c1af93d400?w=1200" class="post-img" alt="Post">
-                    </div>
-                `;
+                document.getElementById('feedPosts').innerHTML = `<div class="glass p-8"><div class="flex items-center justify-between mb-6"><div class="flex items-center gap-4"><div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-indigo-500 to-purple-600 shadow-lg shadow-purple-500/20"></div><div><p class="font-bold text-[16px]">Артём Версаль</p><p class="text-[10px] opacity-30 font-bold uppercase tracking-widest">15 минут назад</p></div></div></div><p class="text-[18px] leading-relaxed mb-8 text-white/90">SIAODQQ задает новый стандарт взаимодействия.</p><img src="https://images.unsplash.com/photo-1614850523296-d8c1af93d400?w=1200" class="post-img" alt="Post"></div>`;
             }
         }
-
         function renderFeedPosts(posts) {
             const container = document.getElementById('feedPosts');
-            if (posts.length === 0) {
-                container.innerHTML = '<div class="glass p-8 text-center"><p class="text-xs opacity-30 uppercase font-bold">Лента пуста. Будьте первым!</p></div>';
-                return;
-            }
+            if (posts.length === 0) { container.innerHTML = '<div class="glass p-8 text-center"><p class="text-xs opacity-30 uppercase font-bold">Лента пуста. Будьте первым!</p></div>'; return; }
             container.innerHTML = posts.map(post => {
                 const avatarSrc = post.author_avatar || `https://api.dicebear.com/7.x/avataaars/svg?seed=${post.author_username}`;
-                return `
-                    <div class="glass p-8 mb-8">
-                        <div class="flex items-center justify-between mb-6">
-                            <div class="flex items-center gap-4">
-                                <div class="w-12 h-12 rounded-2xl overflow-hidden bg-gradient-to-br from-indigo-500 to-purple-600 shadow-lg shadow-purple-500/20">
-                                    <img src="${avatarSrc}" class="w-full h-full object-cover">
-                                </div>
-                                <div>
-                                    <p class="font-bold text-[16px] cursor-pointer hover:text-purple-400 transition" onclick="location.href='profile_user.html?user=${encodeURIComponent(post.author_username)}'">${post.author_name}</p>
-                                    <p class="text-[10px] opacity-30 font-bold uppercase tracking-widest">${getTimeAgo(post.created_at)}</p>
-                                </div>
-                            </div>
-                        </div>
-                        <p class="text-[18px] leading-relaxed text-white/90">${escapeHtml(post.text)}</p>
-                    </div>
-                `;
+                return `<div class="glass p-8 mb-8"><div class="flex items-center justify-between mb-6"><div class="flex items-center gap-4"><div class="w-12 h-12 rounded-2xl overflow-hidden bg-gradient-to-br from-indigo-500 to-purple-600 shadow-lg shadow-purple-500/20"><img src="${avatarSrc}" class="w-full h-full object-cover"></div><div><p class="font-bold text-[16px] cursor-pointer hover:text-purple-400 transition" onclick="location.href='profile_user.html?user=${encodeURIComponent(post.author_username)}'">${post.author_name}</p><p class="text-[10px] opacity-30 font-bold uppercase tracking-widest">${getTimeAgo(post.created_at)}</p></div></div></div><p class="text-[18px] leading-relaxed text-white/90">${escapeHtml(post.text)}</p></div>`;
             }).join('');
         }
-
         async function createFeedPost() {
             const textarea = document.getElementById('feedPostText');
             const text = textarea.value.trim();
             if (!text) return;
-            try {
-                const res = await fetch('/api/posts', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + getToken() },
-                    body: JSON.stringify({ text })
-                });
-                if (res.ok) {
-                    textarea.value = '';
-                    loadFeed();
-                }
-            } catch(e) {
-                console.error('Ошибка создания поста');
-            }
+            try { await API.createPost(getToken(), text); textarea.value = ''; loadFeed(); } catch(e) { console.error('Ошибка создания поста'); }
         }
     </script>
 </body>

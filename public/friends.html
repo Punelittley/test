@@ -1,238 +1,49 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>SIAODQQ | Друзья</title>
     <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="stylesheet" href="common-styles.css">
-    <style>
-        .bg-glow { position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; }
-        .blob { position: absolute; width: 600px; height: 600px; background: radial-gradient(circle, rgba(139, 92, 246, 0.1) 0%, transparent 70%); border-radius: 50%; filter: blur(80px); }
-        .tab-btn { padding: 10px 24px; border-radius: 100px; font-size: 10px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em; cursor: pointer; transition: 0.3s; background: rgba(255,255,255,0.03); border: 1px solid var(--border); color: rgba(255,255,255,0.4); }
-        .tab-btn:hover { border-color: var(--accent); color: #fff; }
-        .tab-btn.active { background: var(--accent); border-color: var(--accent); color: #fff; }
-        .friend-card { transition: 0.3s; }
-        .friend-card:hover { border-color: rgba(255,255,255,0.15); }
-        .friend-avatar { width: 64px; height: 64px; border-radius: 50%; padding: 2px; background: linear-gradient(45deg, var(--accent), #3b82f6); flex-shrink: 0; }
-        .friend-avatar img { width: 100%; height: 100%; border-radius: 50%; border: 3px solid #000; object-fit: cover; }
-        .btn-action { padding: 8px 20px; border-radius: 100px; font-size: 9px; font-weight: 900; text-transform: uppercase; letter-spacing: 0.05em; transition: 0.3s; border: none; cursor: pointer; }
-        .btn-accept { background: #10b981; color: #fff; }
-        .btn-accept:hover { background: #059669; }
-        .btn-reject { background: rgba(239,68,68,0.2); color: #ef4444; }
-        .btn-reject:hover { background: rgba(239,68,68,0.4); }
-        .btn-remove { background: rgba(255,255,255,0.05); color: rgba(255,255,255,0.5); border: 1px solid var(--border); }
-        .btn-remove:hover { background: rgba(239,68,68,0.1); color: #ef4444; border-color: rgba(239,68,68,0.3); }
-        .btn-cancel { background: rgba(255,255,255,0.05); color: rgba(255,255,255,0.5); border: 1px solid var(--border); }
-        .btn-cancel:hover { background: rgba(255,255,255,0.1); color: #fff; }
-        .btn-unblock { background: rgba(139,92,246,0.1); color: var(--accent); }
-        .btn-unblock:hover { background: rgba(139,92,246,0.3); }
-        .btn-message { background: var(--accent); color: #fff; }
-        .btn-message:hover { box-shadow: 0 4px 15px var(--accent-glow); }
-        .loading-spinner { display: inline-block; width: 30px; height: 30px; border: 3px solid rgba(255,255,255,0.1); border-top-color: var(--accent); border-radius: 50%; animation: spin 0.8s linear infinite; }
-        @keyframes spin { to { transform: rotate(360deg); } }
-    </style>
+    <style>.bg-glow{position:fixed;top:0;left:0;width:100%;height:100%;z-index:0;pointer-events:none}.blob{position:absolute;width:600px;height:600px;background:radial-gradient(circle,rgba(139,92,246,0.1) 0%,transparent 70%);border-radius:50%;filter:blur(80px)}.tab-btn{padding:10px 24px;border-radius:100px;font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:0.05em;cursor:pointer;transition:0.3s;background:rgba(255,255,255,0.03);border:1px solid var(--border);color:rgba(255,255,255,0.4)}.tab-btn:hover{border-color:var(--accent);color:#fff}.tab-btn.active{background:var(--accent);border-color:var(--accent);color:#fff}.friend-card{transition:0.3s}.friend-card:hover{border-color:rgba(255,255,255,0.15)}.friend-avatar{width:64px;height:64px;border-radius:50%;padding:2px;background:linear-gradient(45deg,var(--accent),#3b82f6);flex-shrink:0}.friend-avatar img{width:100%;height:100%;border-radius:50%;border:3px solid #000;object-fit:cover}.btn-action{padding:8px 20px;border-radius:100px;font-size:9px;font-weight:900;text-transform:uppercase;letter-spacing:0.05em;transition:0.3s;border:none;cursor:pointer}.btn-accept{background:#10b981;color:#fff}.btn-accept:hover{background:#059669}.btn-reject{background:rgba(239,68,68,0.2);color:#ef4444}.btn-reject:hover{background:rgba(239,68,68,0.4)}.btn-remove{background:rgba(255,255,255,0.05);color:rgba(255,255,255,0.5);border:1px solid var(--border)}.btn-remove:hover{background:rgba(239,68,68,0.1);color:#ef4444;border-color:rgba(239,68,68,0.3)}.btn-cancel{background:rgba(255,255,255,0.05);color:rgba(255,255,255,0.5);border:1px solid var(--border)}.btn-cancel:hover{background:rgba(255,255,255,0.1);color:#fff}.btn-unblock{background:rgba(139,92,246,0.1);color:var(--accent)}.btn-unblock:hover{background:rgba(139,92,246,0.3)}.btn-message{background:var(--accent);color:#fff}.btn-message:hover{box-shadow:0 4px 15px var(--accent-glow)}.loading-spinner{display:inline-block;width:30px;height:30px;border:3px solid rgba(255,255,255,0.1);border-top-color:var(--accent);border-radius:50%;animation:spin 0.8s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}</style>
 </head>
 <body>
-
-    <header class="header-float">
-        <div class="header-float-inner">
-            <a href="index.html" class="header-logo huge-text text-lg">SIAODQQ</a>
-            <div class="header-nav-pills" id="nav-links"></div>
-            <div class="header-actions" id="nav-actions"></div>
-        </div>
-    </header>
-
-    <div class="bg-glow">
-        <div class="blob" style="top: -10%; left: -10%;"></div>
-        <div class="blob" style="bottom: 10%; right: 10%; background: radial-gradient(circle, rgba(59, 130, 246, 0.07) 0%, transparent 70%);"></div>
-    </div>
-
+    <header class="header-float"><div class="header-float-inner"><a href="index.html" class="header-logo huge-text text-lg">SIAODQQ</a><div class="header-nav-pills" id="nav-links"></div><div class="header-actions" id="nav-actions"></div></div></header>
+    <div class="bg-glow"><div class="blob" style="top: -10%; left: -10%;"></div><div class="blob" style="bottom: 10%; right: 10%; background: radial-gradient(circle, rgba(59, 130, 246, 0.07) 0%, transparent 70%);"></div></div>
     <main class="max-w-[1200px] mx-auto pt-28 px-6 pb-20 relative z-10" style="padding-left: 110px;">
-        <div class="mb-10">
-            <h1 class="huge-text text-5xl md:text-6xl mb-4">ДРУЗЬЯ</h1>
-            <p class="text-sm opacity-30 font-medium">Управляйте вашими связями</p>
-        </div>
-
-        <div class="flex flex-wrap gap-3 mb-10">
-            <button class="tab-btn active" onclick="switchTab('friends', this)" id="tabFriends">Друзья <span id="countFriends"></span></button>
-            <button class="tab-btn" onclick="switchTab('incoming', this)" id="tabIncoming">Входящие <span id="countIncoming"></span></button>
-            <button class="tab-btn" onclick="switchTab('outgoing', this)" id="tabOutgoing">Исходящие <span id="countOutgoing"></span></button>
-            <button class="tab-btn" onclick="switchTab('blocked', this)" id="tabBlocked">Заблокированные</button>
-        </div>
-
-        <div id="content">
-            <div class="text-center py-20"><div class="loading-spinner"></div></div>
-        </div>
+        <div class="mb-10"><h1 class="huge-text text-5xl md:text-6xl mb-4">ДРУЗЬЯ</h1><p class="text-sm opacity-30 font-medium">Управляйте вашими связями</p></div>
+        <div class="flex flex-wrap gap-3 mb-10"><button class="tab-btn active" onclick="switchTab('friends', this)" id="tabFriends">Друзья <span id="countFriends"></span></button><button class="tab-btn" onclick="switchTab('incoming', this)" id="tabIncoming">Входящие <span id="countIncoming"></span></button><button class="tab-btn" onclick="switchTab('outgoing', this)" id="tabOutgoing">Исходящие <span id="countOutgoing"></span></button><button class="tab-btn" onclick="switchTab('blocked', this)" id="tabBlocked">Заблокированные</button></div>
+        <div id="content"><div class="text-center py-20"><div class="loading-spinner"></div></div></div>
     </main>
-
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="supabase-config.js"></script>
     <script src="common.js"></script>
     <script>
-        let currentTab = 'friends';
-        let friendsData = [];
-        let incomingData = [];
-        let outgoingData = [];
-        let blockedData = [];
-
-        function switchTab(tab, el) {
-            currentTab = tab;
-            document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
-            el.classList.add('active');
-            renderCurrentTab();
-        }
-
-        function renderCurrentTab() {
-            const container = document.getElementById('content');
-            switch (currentTab) {
-                case 'friends': renderFriends(container); break;
-                case 'incoming': renderIncoming(container); break;
-                case 'outgoing': renderOutgoing(container); break;
-                case 'blocked': renderBlocked(container); break;
-            }
-        }
-
-        function renderFriends(container) {
-            if (friendsData.length === 0) {
-                container.innerHTML = '<div class="glass-card text-center py-16"><p class="text-sm opacity-30 font-bold uppercase">У вас пока нет друзей</p><p class="text-xs opacity-20 mt-2">Найдите людей в разделе <a href="users.html" style="color:var(--accent);">Люди</a></p></div>';
-                return;
-            }
-            container.innerHTML = '<div class="grid grid-cols-1 md:grid-cols-2 gap-4">' + friendsData.map(f => {
-                const avatar = f.avatar || `https://api.dicebear.com/7.x/avataaars/svg?seed=${f.username}`;
-                return `<div class="glass-card friend-card flex items-center gap-4">
-                    <div class="friend-avatar"><img src="${avatar}" alt="${f.name}"></div>
-                    <div class="flex-1 min-w-0">
-                        <p class="font-bold text-sm cursor-pointer hover:text-purple-400 transition truncate" onclick="location.href='profile_user.html?user=${encodeURIComponent(f.username)}'">${f.name}</p>
-                        <p class="text-xs opacity-30">@${f.username}</p>
-                        ${f.tagline ? `<p class="text-xs opacity-40 mt-1 truncate">${f.tagline}</p>` : ''}
-                    </div>
-                    <div class="flex gap-2 flex-shrink-0">
-                        <button class="btn-action btn-message" onclick="location.href='message.html?startChat=${f.id}'">Чат</button>
-                        <button class="btn-action btn-remove" onclick="removeFriend(${f.id})">Удалить</button>
-                    </div>
-                </div>`;
-            }).join('') + '</div>';
-        }
-
-        function renderIncoming(container) {
-            if (incomingData.length === 0) {
-                container.innerHTML = '<div class="glass-card text-center py-16"><p class="text-sm opacity-30 font-bold uppercase">Нет входящих заявок</p></div>';
-                return;
-            }
-            container.innerHTML = '<div class="grid grid-cols-1 md:grid-cols-2 gap-4">' + incomingData.map(f => {
-                const avatar = f.avatar || `https://api.dicebear.com/7.x/avataaars/svg?seed=${f.username}`;
-                return `<div class="glass-card friend-card flex items-center gap-4">
-                    <div class="friend-avatar"><img src="${avatar}" alt="${f.name}"></div>
-                    <div class="flex-1 min-w-0">
-                        <p class="font-bold text-sm truncate">${f.name}</p>
-                        <p class="text-xs opacity-30">@${f.username}</p>
-                    </div>
-                    <div class="flex gap-2 flex-shrink-0">
-                        <button class="btn-action btn-accept" onclick="acceptRequest(${f.id})">Принять</button>
-                        <button class="btn-action btn-reject" onclick="rejectRequest(${f.id})">Отклонить</button>
-                    </div>
-                </div>`;
-            }).join('') + '</div>';
-        }
-
-        function renderOutgoing(container) {
-            if (outgoingData.length === 0) {
-                container.innerHTML = '<div class="glass-card text-center py-16"><p class="text-sm opacity-30 font-bold uppercase">Нет исходящих заявок</p></div>';
-                return;
-            }
-            container.innerHTML = '<div class="grid grid-cols-1 md:grid-cols-2 gap-4">' + outgoingData.map(f => {
-                const avatar = f.avatar || `https://api.dicebear.com/7.x/avataaars/svg?seed=${f.username}`;
-                return `<div class="glass-card friend-card flex items-center gap-4">
-                    <div class="friend-avatar"><img src="${avatar}" alt="${f.name}"></div>
-                    <div class="flex-1 min-w-0">
-                        <p class="font-bold text-sm truncate">${f.name}</p>
-                        <p class="text-xs opacity-30">@${f.username}</p>
-                    </div>
-                    <button class="btn-action btn-cancel" onclick="cancelRequest(${f.id})">Отменить</button>
-                </div>`;
-            }).join('') + '</div>';
-        }
-
-        function renderBlocked(container) {
-            if (blockedData.length === 0) {
-                container.innerHTML = '<div class="glass-card text-center py-16"><p class="text-sm opacity-30 font-bold uppercase">Нет заблокированных</p></div>';
-                return;
-            }
-            container.innerHTML = '<div class="grid grid-cols-1 md:grid-cols-2 gap-4">' + blockedData.map(f => {
-                const avatar = f.avatar || `https://api.dicebear.com/7.x/avataaars/svg?seed=${f.username}`;
-                return `<div class="glass-card friend-card flex items-center gap-4">
-                    <div class="friend-avatar" style="background: rgba(239,68,68,0.3);"><img src="${avatar}" alt="${f.name}"></div>
-                    <div class="flex-1 min-w-0">
-                        <p class="font-bold text-sm truncate">${f.name}</p>
-                        <p class="text-xs opacity-30">@${f.username}</p>
-                    </div>
-                    <button class="btn-action btn-unblock" onclick="unblockUser(${f.id})">Разблокировать</button>
-                </div>`;
-            }).join('') + '</div>';
-        }
-
+        let currentTab = 'friends'; let friendsData = []; let incomingData = []; let outgoingData = []; let blockedData = [];
+        function switchTab(tab, el) { currentTab = tab; document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active')); el.classList.add('active'); renderCurrentTab(); }
+        function renderCurrentTab() { const container = document.getElementById('content'); switch (currentTab) { case 'friends': renderFriends(container); break; case 'incoming': renderIncoming(container); break; case 'outgoing': renderOutgoing(container); break; case 'blocked': renderBlocked(container); break; } }
+        function renderFriends(container) { if (friendsData.length === 0) { container.innerHTML = '<div class="glass-card text-center py-16"><p class="text-sm opacity-30 font-bold uppercase">У вас пока нет друзей</p><p class="text-xs opacity-20 mt-2">Найдите людей в разделе <a href="users.html" style="color:var(--accent);">Люди</a></p></div>'; return; } container.innerHTML = '<div class="grid grid-cols-1 md:grid-cols-2 gap-4">' + friendsData.map(f => { const avatar = f.avatar || `https://api.dicebear.com/7.x/avataaars/svg?seed=${f.username}`; return `<div class="glass-card friend-card flex items-center gap-4"><div class="friend-avatar"><img src="${avatar}" alt="${f.name}"></div><div class="flex-1 min-w-0"><p class="font-bold text-sm cursor-pointer hover:text-purple-400 transition truncate" onclick="location.href='profile_user.html?user=${encodeURIComponent(f.username)}'">${f.name}</p><p class="text-xs opacity-30">@${f.username}</p>${f.tagline ? `<p class="text-xs opacity-40 mt-1 truncate">${f.tagline}</p>` : ''}</div><div class="flex gap-2 flex-shrink-0"><button class="btn-action btn-message" onclick="location.href='message.html?startChat=${f.id}'">Чат</button><button class="btn-action btn-remove" onclick="removeFriend(${f.id})">Удалить</button></div></div>`; }).join('') + '</div>'; }
+        function renderIncoming(container) { if (incomingData.length === 0) { container.innerHTML = '<div class="glass-card text-center py-16"><p class="text-sm opacity-30 font-bold uppercase">Нет входящих заявок</p></div>'; return; } container.innerHTML = '<div class="grid grid-cols-1 md:grid-cols-2 gap-4">' + incomingData.map(f => { const avatar = f.avatar || `https://api.dicebear.com/7.x/avataaars/svg?seed=${f.username}`; return `<div class="glass-card friend-card flex items-center gap-4"><div class="friend-avatar"><img src="${avatar}" alt="${f.name}"></div><div class="flex-1 min-w-0"><p class="font-bold text-sm truncate">${f.name}</p><p class="text-xs opacity-30">@${f.username}</p></div><div class="flex gap-2 flex-shrink-0"><button class="btn-action btn-accept" onclick="acceptRequest(${f.id})">Принять</button><button class="btn-action btn-reject" onclick="rejectRequest(${f.id})">Отклонить</button></div></div>`; }).join('') + '</div>'; }
+        function renderOutgoing(container) { if (outgoingData.length === 0) { container.innerHTML = '<div class="glass-card text-center py-16"><p class="text-sm opacity-30 font-bold uppercase">Нет исходящих заявок</p></div>'; return; } container.innerHTML = '<div class="grid grid-cols-1 md:grid-cols-2 gap-4">' + outgoingData.map(f => { const avatar = f.avatar || `https://api.dicebear.com/7.x/avataaars/svg?seed=${f.username}`; return `<div class="glass-card friend-card flex items-center gap-4"><div class="friend-avatar"><img src="${avatar}" alt="${f.name}"></div><div class="flex-1 min-w-0"><p class="font-bold text-sm truncate">${f.name}</p><p class="text-xs opacity-30">@${f.username}</p></div><button class="btn-action btn-cancel" onclick="cancelRequest(${f.id})">Отменить</button></div>`; }).join('') + '</div>'; }
+        function renderBlocked(container) { if (blockedData.length === 0) { container.innerHTML = '<div class="glass-card text-center py-16"><p class="text-sm opacity-30 font-bold uppercase">Нет заблокированных</p></div>'; return; } container.innerHTML = '<div class="grid grid-cols-1 md:grid-cols-2 gap-4">' + blockedData.map(f => { const avatar = f.avatar || `https://api.dicebear.com/7.x/avataaars/svg?seed=${f.username}`; return `<div class="glass-card friend-card flex items-center gap-4"><div class="friend-avatar" style="background: rgba(239,68,68,0.3);"><img src="${avatar}" alt="${f.name}"></div><div class="flex-1 min-w-0"><p class="font-bold text-sm truncate">${f.name}</p><p class="text-xs opacity-30">@${f.username}</p></div><button class="btn-action btn-unblock" onclick="unblockUser(${f.id})">Разблокировать</button></div>`; }).join('') + '</div>'; }
         async function loadAll() {
             if (!requireAuth()) return;
             const token = getToken();
-            const headers = { 'Authorization': 'Bearer ' + token };
             try {
-                const [fr, inc, out, bl] = await Promise.all([
-                    fetch('/api/friends', { headers }).then(r => r.json()),
-                    fetch('/api/friends/incoming', { headers }).then(r => r.json()),
-                    fetch('/api/friends/outgoing', { headers }).then(r => r.json()),
-                    fetch('/api/friends/blocked', { headers }).then(r => r.json())
-                ]);
-                friendsData = fr.friends || [];
-                incomingData = inc.requests || [];
-                outgoingData = out.requests || [];
-                blockedData = bl.blocked || [];
-
+                const [fr, inc, out, bl] = await Promise.all([ API.getFriends(token), API.getIncomingRequests(token), API.getOutgoingRequests(token), API.getBlocked(token) ]);
+                friendsData = fr.friends || []; incomingData = inc.requests || []; outgoingData = out.requests || []; blockedData = bl.blocked || [];
                 document.getElementById('countFriends').textContent = friendsData.length ? `(${friendsData.length})` : '';
                 document.getElementById('countIncoming').textContent = incomingData.length ? `(${incomingData.length})` : '';
                 document.getElementById('countOutgoing').textContent = outgoingData.length ? `(${outgoingData.length})` : '';
-
                 renderCurrentTab();
-            } catch(e) {
-                document.getElementById('content').innerHTML = '<div class="glass-card text-center py-16"><p class="text-sm opacity-30">Ошибка загрузки. Сервер недоступен.</p></div>';
-            }
+            } catch(e) { document.getElementById('content').innerHTML = '<div class="glass-card text-center py-16"><p class="text-sm opacity-30">Ошибка загрузки. Сервер недоступен.</p></div>'; }
         }
-
-        async function acceptRequest(userId) {
-            try {
-                await fetch('/api/friends/accept', { method: 'POST', headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + getToken() }, body: JSON.stringify({ userId }) });
-                loadAll();
-            } catch(e) {}
-        }
-
-        async function rejectRequest(userId) {
-            try {
-                await fetch('/api/friends/reject', { method: 'POST', headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + getToken() }, body: JSON.stringify({ userId }) });
-                loadAll();
-            } catch(e) {}
-        }
-
-        async function cancelRequest(userId) {
-            try {
-                await fetch('/api/friends/cancel', { method: 'POST', headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + getToken() }, body: JSON.stringify({ userId }) });
-                loadAll();
-            } catch(e) {}
-        }
-
-        async function removeFriend(userId) {
-            if (!confirm('Удалить из друзей?')) return;
-            try {
-                await fetch('/api/friends/remove', { method: 'POST', headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + getToken() }, body: JSON.stringify({ userId }) });
-                loadAll();
-            } catch(e) {}
-        }
-
-        async function unblockUser(userId) {
-            try {
-                await fetch('/api/friends/unblock', { method: 'POST', headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + getToken() }, body: JSON.stringify({ userId }) });
-                loadAll();
-            } catch(e) {}
-        }
-
+        async function acceptRequest(userId) { try { await API.acceptFriendRequest(getToken(), userId); loadAll(); } catch(e) {} }
+        async function rejectRequest(userId) { try { await API.rejectFriendRequest(getToken(), userId); loadAll(); } catch(e) {} }
+        async function cancelRequest(userId) { try { await API.cancelFriendRequest(getToken(), userId); loadAll(); } catch(e) {} }
+        async function removeFriend(userId) { if (!confirm('Удалить из друзей?')) return; try { await API.removeFriend(getToken(), userId); loadAll(); } catch(e) {} }
+        async function unblockUser(userId) { try { await API.unblockUser(getToken(), userId); loadAll(); } catch(e) {} }
         document.addEventListener('DOMContentLoaded', loadAll);
     </script>
 </body>

@@ -55,16 +55,13 @@
         .msg-file { display: inline-flex; align-items: center; gap: 8px; padding: 8px 14px; background: rgba(255,255,255,0.1); border-radius: 12px; margin-top: 4px; font-size: 12px; cursor: pointer; transition: 0.2s; text-decoration: none; color: inherit; }
         .msg-file:hover { background: rgba(255,255,255,0.15); }
 
-        /* Incoming call notification banner */
         .incoming-call-banner {
             position: fixed; top: 80px; left: 50%; transform: translateX(-50%); z-index: 300;
             background: linear-gradient(135deg, rgba(16,185,129,0.95), rgba(59,130,246,0.95));
-            backdrop-filter: blur(30px);
-            border-radius: 28px; padding: 20px 32px;
+            backdrop-filter: blur(30px); border-radius: 28px; padding: 20px 32px;
             display: none; align-items: center; gap: 20px;
             box-shadow: 0 20px 60px rgba(0,0,0,0.5), 0 0 40px rgba(16,185,129,0.3);
-            animation: slideDown 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
-            max-width: 500px; width: 90%;
+            animation: slideDown 0.5s cubic-bezier(0.34, 1.56, 0.64, 1); max-width: 500px; width: 90%;
         }
         @keyframes slideDown { from { transform: translateX(-50%) translateY(-100px); opacity: 0; } to { transform: translateX(-50%) translateY(0); opacity: 1; } }
         .incoming-call-banner .caller-info { flex: 1; }
@@ -72,13 +69,11 @@
         .incoming-call-banner .caller-type { font-size: 10px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.15em; color: rgba(255,255,255,0.7); }
         .incoming-call-banner .call-actions { display: flex; gap: 12px; }
         .incoming-call-banner .call-actions button { width: 50px; height: 50px; border-radius: 50%; border: none; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: 0.3s; }
-        .incoming-call-banner .call-actions button:hover { transform: scale(1.1); }
         .btn-accept-call { background: #10b981; color: #fff; box-shadow: 0 4px 20px rgba(16,185,129,0.4); }
         .btn-reject-call { background: #ef4444; color: #fff; box-shadow: 0 4px 20px rgba(239,68,68,0.4); }
         .ring-pulse { animation: ringPulse 1s ease infinite; }
         @keyframes ringPulse { 0%,100% { transform: rotate(0); } 25% { transform: rotate(15deg); } 75% { transform: rotate(-15deg); } }
 
-        /* Full-screen call UI */
         .call-fullscreen {
             position: fixed; inset: 0; z-index: 250; background: #000;
             display: none; flex-direction: column; align-items: center; justify-content: center;
@@ -90,7 +85,6 @@
             position: absolute; bottom: 120px; right: 30px; z-index: 10;
             width: 180px; height: 135px; border-radius: 20px; overflow: hidden;
             border: 2px solid rgba(255,255,255,0.2); box-shadow: 0 10px 30px rgba(0,0,0,0.5);
-            cursor: move;
         }
         .call-fullscreen .local-video-pip video { width: 100%; height: 100%; object-fit: cover; transform: scaleX(-1); }
         .call-fullscreen .call-info-overlay { position: relative; z-index: 5; text-align: center; }
@@ -117,7 +111,6 @@
         .sidebar-tab:hover { color: rgba(255,255,255,0.6); }
         .sidebar-tab.active { background: var(--accent); color: #fff; }
 
-        /* Mobile responsive for messages */
         @media (max-width: 768px) {
             .chat-sidebar { width: 100%; position: absolute; inset: 0; z-index: 20; }
             .chat-sidebar.hidden-mobile { display: none; }
@@ -132,7 +125,6 @@
             .call-fullscreen .local-video-pip { width: 120px; height: 90px; bottom: 100px; right: 16px; }
             .call-fullscreen .call-controls { padding: 12px 20px; gap: 10px; }
             .call-fullscreen .call-controls .ctrl-btn { width: 48px; height: 48px; }
-            /* Hide mobile bottom nav on message page */
             .mobile-bottom-nav { display: none !important; }
             body { padding-bottom: 0 !important; }
         }
@@ -149,11 +141,10 @@
         </div>
     </header>
 
-    <!-- Incoming call banner notification -->
     <div id="incomingCallBanner" class="incoming-call-banner">
         <div style="position:relative; width:56px; height:56px; flex-shrink:0;">
             <div class="pulse-glow" style="position:absolute;inset:-4px;border-radius:50%;"></div>
-            <img id="bannerCallerAvatar" src="" class="w-14 h-14 rounded-full border-2 border-white/30 relative" style="z-index:2; width:56px; height:56px; object-fit:cover; border-radius:50%;">
+            <img id="bannerCallerAvatar" src="" style="z-index:2; width:56px; height:56px; object-fit:cover; border-radius:50%; position:relative; border:2px solid rgba(255,255,255,0.3);">
         </div>
         <div class="caller-info">
             <p class="caller-name" id="bannerCallerName">—</p>
@@ -186,9 +177,7 @@
                 <input type="text" placeholder="Поиск..." class="w-full bg-white/5 border border-white/5 rounded-2xl py-3 px-5 text-sm text-white" style="outline:none;" id="chatSearch" oninput="filterChats()">
             </div>
             <div class="overflow-y-auto flex-1" id="chatList">
-                <div class="p-6 text-center">
-                    <p class="text-xs opacity-30">Загрузка бесед...</p>
-                </div>
+                <div class="p-6 text-center"><p class="text-xs opacity-30">Загрузка бесед...</p></div>
             </div>
         </aside>
 
@@ -219,15 +208,9 @@
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-width="2" d="M15.172 7l-6.586 6.586a2 2 0 102.828 2.828l6.414-6.586a4 4 0 00-5.656-5.656l-6.415 6.585a6 6 0 108.486 8.486L20.5 13"></path></svg>
                 </div>
                 <div class="attach-menu" id="attachMenu">
-                    <div class="attach-option" onclick="pickFile('image')">
-                        <span>🖼</span> <span>Картинка</span>
-                    </div>
-                    <div class="attach-option" onclick="pickFile('video')">
-                        <span>🎬</span> <span>Видео</span>
-                    </div>
-                    <div class="attach-option" onclick="pickFile('file')">
-                        <span>📄</span> <span>Файл</span>
-                    </div>
+                    <div class="attach-option" onclick="pickFile('image')"><span>🖼</span> <span>Картинка</span></div>
+                    <div class="attach-option" onclick="pickFile('video')"><span>🎬</span> <span>Видео</span></div>
+                    <div class="attach-option" onclick="pickFile('file')"><span>📄</span> <span>Файл</span></div>
                 </div>
                 <input type="file" id="fileInput" class="hidden" onchange="handleFileSelected(this)">
                 <input type="text" id="msgInput" placeholder="Напишите сообщение..." class="input-field-msg" onkeydown="if(event.key==='Enter')sendMessage()">
@@ -237,7 +220,6 @@
         </section>
     </main>
 
-    <!-- Модал создания чата -->
     <div id="createChatModal" class="modal-overlay">
         <div class="modal-content" style="max-width:600px;">
             <div class="flex justify-between items-start mb-8">
@@ -253,9 +235,7 @@
                 </div>
                 <div>
                     <label class="label-text">Участники</label>
-                    <div class="flex flex-wrap gap-2 mb-3" id="membersList">
-                        <p class="text-xs opacity-30">Загрузка...</p>
-                    </div>
+                    <div class="flex flex-wrap gap-2 mb-3" id="membersList"><p class="text-xs opacity-30">Загрузка...</p></div>
                 </div>
                 <div class="flex gap-4 pt-4">
                     <button onclick="toggleModal('createChatModal', false)" class="flex-1 py-4 text-[10px] font-black uppercase tracking-widest opacity-30 hover:opacity-100 transition" style="background:none;border:none;color:#fff;cursor:pointer;">Отмена</button>
@@ -265,7 +245,6 @@
         </div>
     </div>
 
-    <!-- Full-screen call UI -->
     <div id="callFullscreen" class="call-fullscreen">
         <div class="remote-video-wrap" id="remoteVideoWrap" style="display:none;">
             <video id="remoteVideo" autoplay playsinline></video>
@@ -279,7 +258,7 @@
         <div class="call-info-overlay" id="callInfoOverlay">
             <div class="call-avatar-wrap mx-auto" style="margin-bottom:20px;">
                 <div class="pulse-glow"></div>
-                <img id="callAvatar" src="" class="w-full h-full rounded-full border-4 border-black relative z-10" style="width:100%;height:100%;object-fit:cover;border-radius:50%;">
+                <img id="callAvatar" src="" style="width:100%;height:100%;object-fit:cover;border-radius:50%;border:4px solid black;position:relative;z-index:10;">
             </div>
             <h2 id="callName" class="huge-text text-4xl mb-2" style="color:#fff;">—</h2>
             <p id="callStatus" class="text-purple-400 font-bold uppercase tracking-[0.3em] mb-2">Neural Syncing...</p>
@@ -301,10 +280,10 @@
         </div>
     </div>
 
-    <script src="https://cdn.socket.io/4.7.4/socket.io.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="supabase-config.js"></script>
     <script src="common.js"></script>
     <script>
-        let socket = null;
         let conversations = [];
         let activeConvId = null;
         let allUsersForChat = [];
@@ -320,21 +299,77 @@
         let currentCallType = 'audio';
         let currentCallTargetId = null;
         let incomingCallData = null;
-        let socketReady = false;
         let pendingStartChat = null;
         let ringtoneAudio = null;
         let currentSidebarTab = 'chats';
         let sidebarChannels = [];
         let pendingAttachment = null;
-        let isInCall = false; // Track if we're currently in a call
+        let isInCall = false;
+        let chatChannel = null; // Supabase Realtime channel for current chat
+        let callSignalChannel = null; // Supabase Realtime for call signaling
 
-        const ICE_SERVERS = [
+        // Default STUN-only servers (fallback)
+        const STUN_SERVERS = [
             { urls: 'stun:stun.l.google.com:19302' },
             { urls: 'stun:stun1.l.google.com:19302' },
             { urls: 'stun:stun2.l.google.com:19302' },
             { urls: 'stun:stun3.l.google.com:19302' },
-            { urls: 'stun:stun4.l.google.com:19302' }
+            { urls: 'stun:stun4.l.google.com:19302' },
         ];
+
+        // Dynamic ICE servers (will include TURN after fetching)
+        let ICE_SERVERS = [...STUN_SERVERS];
+        let iceServersFetched = false;
+
+        // Fetch TURN credentials from Metered free API
+        // User must set METERED_API_KEY in supabase-config.js for TURN relay to work
+        async function fetchTurnServers() {
+            if (iceServersFetched) return ICE_SERVERS;
+            // Check if METERED_API_KEY is configured
+            if (typeof METERED_API_KEY !== 'undefined' && METERED_API_KEY) {
+                try {
+                    const resp = await fetch(`https://${METERED_DOMAIN || 'global.relay.metered.ca'}/api/v1/turn/credentials?apiKey=${METERED_API_KEY}`);
+                    if (resp.ok) {
+                        const servers = await resp.json();
+                        ICE_SERVERS = [...STUN_SERVERS, ...servers];
+                        console.log('TURN servers loaded:', servers.length, 'relays');
+                    }
+                } catch(e) { console.warn('Failed to fetch TURN credentials, using STUN only:', e); }
+            } else {
+                console.warn('METERED_API_KEY not set. Calls will use STUN only (may fail behind strict NAT). Get free TURN at https://www.metered.ca/stun-turn');
+            }
+            iceServersFetched = true;
+            return ICE_SERVERS;
+        }
+
+        // ICE candidate queue — buffer candidates until remote description is set
+        let pendingIceCandidates = [];
+        let remoteDescriptionSet = false;
+        let iceRestartAttempts = 0;
+        const MAX_ICE_RESTART_ATTEMPTS = 3;
+
+        async function flushIceCandidates() {
+            while (pendingIceCandidates.length > 0) {
+                const candidate = pendingIceCandidates.shift();
+                try { await peerConnection.addIceCandidate(new RTCIceCandidate(candidate)); } catch(e) {}
+            }
+        }
+
+        // Persistent outgoing signal channels cache to avoid create/destroy per message
+        const signalChannelsOut = {};
+        async function getOrCreateSignalChannel(targetUserId) {
+            if (signalChannelsOut[targetUserId]) return signalChannelsOut[targetUserId];
+            const ch = supabase.channel('user-signals-' + targetUserId);
+            await ch.subscribe();
+            signalChannelsOut[targetUserId] = ch;
+            return ch;
+        }
+        function cleanupSignalChannels() {
+            Object.keys(signalChannelsOut).forEach(uid => {
+                try { supabase.removeChannel(signalChannelsOut[uid]); } catch(e) {}
+                delete signalChannelsOut[uid];
+            });
+        }
 
         // ======= MOBILE SIDEBAR TOGGLE =======
         function showSidebar() {
@@ -352,18 +387,14 @@
             currentSidebarTab = tab;
             document.getElementById('tabChats').classList.toggle('active', tab === 'chats');
             document.getElementById('tabChannels').classList.toggle('active', tab === 'channels');
-            if (tab === 'chats') {
-                renderConversations();
-            } else {
-                loadSidebarChannels();
-            }
+            if (tab === 'chats') renderConversations();
+            else loadSidebarChannels();
         }
 
         async function loadSidebarChannels() {
             const list = document.getElementById('chatList');
             try {
-                const res = await fetch('/api/channels');
-                const data = await res.json();
+                const data = await API.getChannels();
                 sidebarChannels = data.channels || [];
                 renderSidebarChannels();
             } catch(e) {
@@ -389,9 +420,7 @@
         }
 
         // ======= ATTACHMENTS =======
-        function toggleAttachMenu() {
-            document.getElementById('attachMenu').classList.toggle('show');
-        }
+        function toggleAttachMenu() { document.getElementById('attachMenu').classList.toggle('show'); }
 
         function pickFile(type) {
             document.getElementById('attachMenu').classList.remove('show');
@@ -455,22 +484,14 @@
                 const ctx = new (window.AudioContext || window.webkitAudioContext)();
                 const osc = ctx.createOscillator();
                 const gain = ctx.createGain();
-                osc.connect(gain);
-                gain.connect(ctx.destination);
-                osc.frequency.value = 440;
-                osc.type = 'sine';
-                gain.gain.value = 0.15;
+                osc.connect(gain); gain.connect(ctx.destination);
+                osc.frequency.value = 440; osc.type = 'sine'; gain.gain.value = 0.15;
                 let t = ctx.currentTime;
                 for (let i = 0; i < 20; i++) {
-                    gain.gain.setValueAtTime(0.15, t);
-                    gain.gain.setValueAtTime(0, t + 0.4);
-                    t += 0.8;
-                    gain.gain.setValueAtTime(0.18, t);
-                    gain.gain.setValueAtTime(0, t + 0.4);
-                    t += 1.2;
+                    gain.gain.setValueAtTime(0.15, t); gain.gain.setValueAtTime(0, t + 0.4); t += 0.8;
+                    gain.gain.setValueAtTime(0.18, t); gain.gain.setValueAtTime(0, t + 0.4); t += 1.2;
                 }
-                osc.start();
-                osc.stop(t);
+                osc.start(); osc.stop(t);
                 return { ctx, osc, gain };
             } catch(e) { return null; }
         }
@@ -482,102 +503,113 @@
             }
         }
 
-        // ======= SOCKET =======
-        function initSocket() {
-            try {
-                socket = io();
-                socket.on('connect', () => {
-                    const token = getToken();
-                    if (token) socket.emit('auth', token);
-                });
-                socket.on('auth_ok', (user) => {
-                    console.log('Socket authenticated');
-                    socketReady = true;
-                    loadConversations().then(() => {
-                        if (pendingStartChat) {
-                            handleStartChat(pendingStartChat);
-                            pendingStartChat = null;
-                        }
+        // ======= SUPABASE REALTIME FOR CALLS =======
+        function initCallSignaling() {
+            const me = getUser();
+            if (!me) return;
+
+            callSignalChannel = supabase.channel('user-signals-' + me.id);
+            callSignalChannel.on('broadcast', { event: 'incoming_call' }, (payload) => {
+                const data = payload.payload;
+                if (isInCall) {
+                    // Auto-reject if already in call
+                    const rejectCh = supabase.channel('user-signals-' + data.callerId);
+                    rejectCh.subscribe().then(() => {
+                        rejectCh.send({ type: 'broadcast', event: 'call_ended', payload: { fromUserId: me.id } });
+                        setTimeout(() => supabase.removeChannel(rejectCh), 1000);
                     });
-                });
-                socket.on('new_message', (msg) => {
-                    const me = getUser();
-                    if (msg.sender_id === me?.id && msg.conversation_id === activeConvId) return;
-                    if (msg.conversation_id === activeConvId) appendMessage(msg);
-                    loadConversations();
-                });
-                socket.on('incoming_call', (data) => {
-                    // If already in a call, reject automatically
-                    if (isInCall) {
-                        if (socket) socket.emit('end_call', { targetUserId: data.callerId });
-                        return;
-                    }
-                    incomingCallData = data;
-                    const banner = document.getElementById('incomingCallBanner');
-                    document.getElementById('bannerCallerName').textContent = data.callerName || 'Неизвестный';
-                    document.getElementById('bannerCallType').textContent = data.callType === 'video' ? '📹 Входящий видеозвонок' : '🎙 Входящий аудиозвонок';
-                    document.getElementById('bannerCallerAvatar').src = `https://api.dicebear.com/7.x/avataaars/svg?seed=${data.callerName}`;
-                    banner.style.display = 'flex';
-                    ringtoneAudio = createRingtone();
-                    if ('Notification' in window && Notification.permission === 'granted') {
-                        new Notification('SIAODQQ — Входящий звонок', { body: `${data.callerName} ${data.callType === 'video' ? 'видеозвонок' : 'аудиозвонок'}`, icon: `https://api.dicebear.com/7.x/avataaars/svg?seed=${data.callerName}` });
-                    }
-                });
-                socket.on('call_answered', async (data) => {
-                    if (peerConnection) {
-                        try {
-                            await peerConnection.setRemoteDescription(new RTCSessionDescription(data.answer));
-                            document.getElementById('callStatus').textContent = 'Подключено';
-                            document.getElementById('callStatus').style.color = '#10b981';
-                            startCallTimer();
-                        } catch(e) {
-                            console.error('Error setting remote description:', e);
-                        }
-                    }
-                });
-                socket.on('ice_candidate', async (data) => {
-                    if (peerConnection && data.candidate) {
-                        try { await peerConnection.addIceCandidate(new RTCIceCandidate(data.candidate)); } catch(e) {}
-                    }
-                });
-                socket.on('call_ended', () => { endCall(true); });
+                    return;
+                }
+                incomingCallData = data;
+                const banner = document.getElementById('incomingCallBanner');
+                document.getElementById('bannerCallerName').textContent = data.callerName || 'Неизвестный';
+                document.getElementById('bannerCallType').textContent = data.callType === 'video' ? '📹 Входящий видеозвонок' : '🎙 Входящий аудиозвонок';
+                document.getElementById('bannerCallerAvatar').src = `https://api.dicebear.com/7.x/avataaars/svg?seed=${data.callerName}`;
+                banner.style.display = 'flex';
+                ringtoneAudio = createRingtone();
+                if ('Notification' in window && Notification.permission === 'granted') {
+                    new Notification('SIAODQQ — Входящий звонок', { body: `${data.callerName} ${data.callType === 'video' ? 'видеозвонок' : 'аудиозвонок'}`, icon: `https://api.dicebear.com/7.x/avataaars/svg?seed=${data.callerName}` });
+                }
+            });
+            callSignalChannel.on('broadcast', { event: 'call_answered' }, async (payload) => {
+                const data = payload.payload;
+                if (peerConnection) {
+                    try {
+                        await peerConnection.setRemoteDescription(new RTCSessionDescription(data.answer));
+                        remoteDescriptionSet = true;
+                        await flushIceCandidates();
+                        document.getElementById('callStatus').textContent = 'Подключено';
+                        document.getElementById('callStatus').style.color = '#10b981';
+                        startCallTimer();
+                        const remoteVid = document.getElementById('remoteVideo');
+                        if (remoteVid.srcObject) remoteVid.play().catch(() => {});
+                    } catch(e) { console.error('Error setting remote description:', e); }
+                }
+            });
+            callSignalChannel.on('broadcast', { event: 'ice_candidate' }, async (payload) => {
+                const data = payload.payload;
+                if (!data.candidate) return;
+                if (!peerConnection || !remoteDescriptionSet) {
+                    // Queue candidate until remote description is set
+                    pendingIceCandidates.push(data.candidate);
+                    return;
+                }
+                try { await peerConnection.addIceCandidate(new RTCIceCandidate(data.candidate)); } catch(e) {}
+            });
+            callSignalChannel.on('broadcast', { event: 'call_ended' }, () => { endCall(true); });
+            callSignalChannel.on('broadcast', { event: 'renegotiate_offer' }, async (payload) => {
+                const data = payload.payload;
+                if (peerConnection && currentCallTargetId === data.callerId) {
+                    try {
+                        await peerConnection.setRemoteDescription(new RTCSessionDescription(data.offer));
+                        const answer = await peerConnection.createAnswer();
+                        await peerConnection.setLocalDescription(answer);
+                        sendSignal(data.callerId, 'call_answered', { answer: peerConnection.localDescription });
+                        if (data.callType === 'video') currentCallType = 'video';
+                    } catch(e) { console.error('Renegotiation error:', e); }
+                }
+            });
+            callSignalChannel.on('broadcast', { event: 'screen_share_started' }, () => {
+                document.getElementById('callStatus').textContent = 'Демонстрация экрана';
+                document.getElementById('callStatus').style.color = '#3b82f6';
+            });
+            callSignalChannel.on('broadcast', { event: 'screen_share_stopped' }, () => {
+                document.getElementById('callStatus').textContent = 'Подключено';
+                document.getElementById('callStatus').style.color = '#10b981';
+            });
+            callSignalChannel.subscribe();
+        }
 
-                // Handle renegotiation (e.g. audio→video upgrade)
-                socket.on('renegotiate_offer', async (data) => {
-                    if (peerConnection && currentCallTargetId === data.callerId) {
-                        try {
-                            await peerConnection.setRemoteDescription(new RTCSessionDescription(data.offer));
-                            const answer = await peerConnection.createAnswer();
-                            await peerConnection.setLocalDescription(answer);
-                            socket.emit('call_answer', { targetUserId: data.callerId, answer: peerConnection.localDescription });
-
-                            // Update call type if upgraded to video
-                            if (data.callType === 'video') {
-                                currentCallType = 'video';
-                            }
-                        } catch(e) {
-                            console.error('Renegotiation error:', e);
-                        }
-                    }
-                });
-
-                // Screen share signaling
-                socket.on('screen_share_started', (data) => {
-                    document.getElementById('callStatus').textContent = 'Демонстрация экрана';
-                    document.getElementById('callStatus').style.color = '#3b82f6';
-                });
-                socket.on('screen_share_stopped', (data) => {
-                    document.getElementById('callStatus').textContent = 'Подключено';
-                    document.getElementById('callStatus').style.color = '#10b981';
-                });
+        // Helper to send signal to a target user via persistent channel
+        async function sendSignal(targetUserId, event, payload) {
+            try {
+                const ch = await getOrCreateSignalChannel(targetUserId);
+                await ch.send({ type: 'broadcast', event, payload });
             } catch(e) {
-                console.warn('Socket.io не доступен');
-                loadConversations().then(() => {
-                    if (pendingStartChat) { handleStartChat(pendingStartChat); pendingStartChat = null; }
-                });
+                console.error('Signal send error:', e);
+                // Retry once with fresh channel
+                delete signalChannelsOut[targetUserId];
+                try {
+                    const ch = await getOrCreateSignalChannel(targetUserId);
+                    await ch.send({ type: 'broadcast', event, payload });
+                } catch(e2) { console.error('Signal retry failed:', e2); }
             }
         }
 
+        // ======= SUPABASE REALTIME FOR CHAT MESSAGES =======
+        function subscribeToChatMessages(convId) {
+            if (chatChannel) { supabase.removeChannel(chatChannel); chatChannel = null; }
+            chatChannel = supabase.channel('chat-' + convId);
+            chatChannel.on('broadcast', { event: 'new_message' }, (payload) => {
+                const msg = payload.payload;
+                const me = getUser();
+                if (msg.sender_id === me?.id) return; // Already appended locally
+                if (msg.conversation_id === convId) appendMessage(msg);
+            });
+            chatChannel.subscribe();
+        }
+
+        // ======= CONVERSATIONS =======
         async function handleStartChat(targetUserId) {
             const me = getUser();
             const existing = conversations.find(c => {
@@ -586,12 +618,7 @@
             });
             if (existing) { openConversation(existing.id); return; }
             try {
-                const res = await fetch('/api/conversations', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + getToken() },
-                    body: JSON.stringify({ memberIds: [parseInt(targetUserId)], type: 'private' })
-                });
-                const data = await res.json();
+                const data = await API.createConversation(getToken(), '', [parseInt(targetUserId)], 'private');
                 await loadConversations();
                 if (data.conversation) openConversation(data.conversation.id);
             } catch(e) { console.error('Ошибка создания чата'); }
@@ -599,58 +626,41 @@
 
         async function loadConversations() {
             try {
-                const res = await fetch('/api/conversations', { headers: { 'Authorization': 'Bearer ' + getToken() } });
-                if (!res.ok) throw new Error('Failed');
-                const data = await res.json();
+                const data = await API.getConversations(getToken());
                 conversations = data.conversations || [];
                 if (currentSidebarTab === 'chats') renderConversations();
             } catch(e) {
                 console.warn('Не удалось загрузить беседы');
-                const list = document.getElementById('chatList');
-                if (currentSidebarTab === 'chats') list.innerHTML = '<div class="p-6 text-center"><p class="text-xs opacity-30">Нет бесед. Создайте первую!</p></div>';
+                if (currentSidebarTab === 'chats') {
+                    document.getElementById('chatList').innerHTML = '<div class="p-6 text-center"><p class="text-xs opacity-30">Нет бесед. Создайте первую!</p></div>';
+                }
             }
         }
 
         function renderConversations() {
             const list = document.getElementById('chatList');
             const me = getUser();
-            
             if (conversations.length === 0) {
                 list.innerHTML = '<div class="p-6 text-center"><p class="text-xs opacity-30">Нет бесед. Создайте первую!</p></div>';
                 return;
             }
-            
             list.innerHTML = conversations.map(c => {
                 const isActive = c.id === activeConvId;
                 let displayName = c.name;
                 let avatarUrl = `https://api.dicebear.com/7.x/avataaars/svg?seed=group`;
-                
                 if (c.type === 'private' && c.members) {
                     const other = c.members.find(m => m.id !== me.id);
-                    if (other) {
-                        displayName = other.name;
-                        avatarUrl = other.avatar || `https://api.dicebear.com/7.x/avataaars/svg?seed=${other.username}`;
-                    }
-                } else {
-                    avatarUrl = `https://api.dicebear.com/7.x/avataaars/svg?seed=${c.name || 'group'}`;
-                }
+                    if (other) { displayName = other.name; avatarUrl = other.avatar || `https://api.dicebear.com/7.x/avataaars/svg?seed=${other.username}`; }
+                } else { avatarUrl = `https://api.dicebear.com/7.x/avataaars/svg?seed=${c.name || 'group'}`; }
                 if (!displayName) displayName = 'Беседа #' + c.id;
-                
                 let lastMsg = c.last_message || 'Нет сообщений';
-                
-                return `
-                    <div class="chat-card ${isActive ? 'active' : ''}" onclick="openConversation(${c.id})" data-name="${displayName.toLowerCase()}">
-                        <div style="position:relative">
-                            <img src="${avatarUrl}" class="avatar-img">
-                        </div>
-                        <div class="flex-1 min-w-0">
-                            <div class="flex justify-between">
-                                <span class="font-bold text-sm truncate">${displayName}</span>
-                            </div>
-                            <p class="text-xs opacity-40 mt-1 truncate">${lastMsg}</p>
-                        </div>
+                return `<div class="chat-card ${isActive ? 'active' : ''}" onclick="openConversation(${c.id})" data-name="${displayName.toLowerCase()}">
+                    <div style="position:relative"><img src="${avatarUrl}" class="avatar-img"></div>
+                    <div class="flex-1 min-w-0">
+                        <div class="flex justify-between"><span class="font-bold text-sm truncate">${displayName}</span></div>
+                        <p class="text-xs opacity-40 mt-1 truncate">${lastMsg}</p>
                     </div>
-                `;
+                </div>`;
             }).join('');
         }
 
@@ -669,10 +679,7 @@
             document.getElementById('chatTopBar').style.display = 'flex';
             document.getElementById('chatFlow').style.display = 'flex';
             document.getElementById('inputArea').style.display = 'flex';
-            
-            // On mobile, hide sidebar and show chat
             if (isMobileView()) hideSidebar();
-            
             const conv = conversations.find(c => c.id === convId);
             const me = getUser();
             let title = conv?.name || 'Беседа';
@@ -681,17 +688,15 @@
                 if (other) title = other.name;
             }
             document.getElementById('chatTitle').textContent = title;
-            
             try {
-                const res = await fetch(`/api/conversations/${convId}/messages`, { headers: { 'Authorization': 'Bearer ' + getToken() } });
-                const data = await res.json();
+                const data = await API.getMessages(getToken(), convId);
                 const flow = document.getElementById('chatFlow');
                 flow.innerHTML = '';
                 (data.messages || []).forEach(msg => appendMessage(msg));
                 flow.scrollTop = flow.scrollHeight;
             } catch(e) {}
-            
-            if (socket) socket.emit('join_conversation', convId);
+            // Subscribe to realtime messages for this conversation
+            subscribeToChatMessages(convId);
         }
 
         function appendMessage(msg) {
@@ -700,15 +705,9 @@
             const isOwn = msg.sender_id === me?.id;
             const div = document.createElement('div');
             div.className = `msg-bubble ${isOwn ? 'msg-out' : 'msg-in'}`;
-            div.setAttribute('data-msg-id', msg.id || '');
-            
             let contentHtml = '';
-            if (!isOwn) {
-                contentHtml += `<div class="msg-sender">${msg.sender_name || 'Аноним'}</div>`;
-            }
-            
+            if (!isOwn) contentHtml += `<div class="msg-sender">${msg.sender_name || 'Аноним'}</div>`;
             const msgType = msg.type || 'text';
-            
             if (msgType === 'image' && msg.file_url) {
                 contentHtml += `<img src="${msg.file_url}" class="msg-image" onclick="window.open(this.src,'_blank')">`;
                 if (msg.text && msg.text !== msg.file_name) contentHtml += `<div style="margin-top:4px;">${escapeHtml(msg.text)}</div>`;
@@ -721,17 +720,12 @@
             } else {
                 contentHtml += escapeHtml(msg.text || '');
             }
-            
             div.innerHTML = contentHtml;
             flow.appendChild(div);
             flow.scrollTop = flow.scrollHeight;
         }
 
-        function escapeHtml(str) {
-            const div = document.createElement('div');
-            div.textContent = str;
-            return div.innerHTML;
-        }
+        function escapeHtml(str) { const div = document.createElement('div'); div.textContent = str; return div.innerHTML; }
 
         async function sendMessage() {
             const input = document.getElementById('msgInput');
@@ -742,41 +736,17 @@
 
             if (pendingAttachment) {
                 const msgType = pendingAttachment.type;
-                const tempMsg = {
-                    id: 'temp_' + Date.now(),
-                    sender_id: me?.id,
-                    sender_name: me?.name,
-                    text: text || pendingAttachment.name,
-                    type: msgType,
-                    file_url: pendingAttachment.data,
-                    file_name: pendingAttachment.name,
-                    conversation_id: activeConvId
-                };
-                appendMessage(tempMsg);
+                appendMessage({ sender_id: me?.id, sender_name: me?.name, text: text || pendingAttachment.name, type: msgType, file_url: pendingAttachment.data, file_name: pendingAttachment.name });
                 input.value = '';
-
                 try {
-                    await fetch(`/api/conversations/${activeConvId}/messages`, {
-                        method: 'POST',
-                        headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + getToken() },
-                        body: JSON.stringify({
-                            text: text || pendingAttachment.name,
-                            type: msgType,
-                            file_url: pendingAttachment.data,
-                            file_name: pendingAttachment.name
-                        })
-                    });
+                    await API.sendMessage(getToken(), activeConvId, text || pendingAttachment.name, msgType, pendingAttachment.data, pendingAttachment.name);
                 } catch(e) { console.error('Ошибка отправки файла'); }
                 clearAttachment();
             } else {
-                appendMessage({ id: 'temp_' + Date.now(), sender_id: me?.id, sender_name: me?.name, text, type: 'text', conversation_id: activeConvId });
+                appendMessage({ sender_id: me?.id, sender_name: me?.name, text, type: 'text' });
                 input.value = '';
                 try {
-                    await fetch(`/api/conversations/${activeConvId}/messages`, {
-                        method: 'POST',
-                        headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + getToken() },
-                        body: JSON.stringify({ text })
-                    });
+                    await API.sendMessage(getToken(), activeConvId, text);
                 } catch(e) { console.error('Ошибка отправки'); }
             }
         }
@@ -784,8 +754,7 @@
         async function openCreateChat() {
             toggleModal('createChatModal', true);
             try {
-                const res = await fetch('/api/users');
-                const data = await res.json();
+                const data = await API.getUsers();
                 allUsersForChat = (data.users || []).filter(u => u.id !== getUser()?.id);
                 renderMembersList();
             } catch(e) {}
@@ -813,12 +782,7 @@
             const memberIds = Array.from(selectedMemberIds);
             const type = memberIds.length > 1 ? 'group' : 'private';
             try {
-                const res = await fetch('/api/conversations', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + getToken() },
-                    body: JSON.stringify({ name: type === 'group' ? name : '', memberIds, type })
-                });
-                const data = await res.json();
+                const data = await API.createConversation(getToken(), type === 'group' ? name : '', memberIds, type);
                 toggleModal('createChatModal', false);
                 selectedMemberIds.clear();
                 document.getElementById('chatNameInput').value = '';
@@ -827,57 +791,103 @@
             } catch(e) { console.error('Ошибка создания беседы'); }
         }
 
-        // =========== CALLING (WebRTC) ===========
-
+        // =========== CALLING (WebRTC + Supabase Broadcast) ===========
         function createPeerConnection() {
-            if (peerConnection) {
-                peerConnection.close();
-                peerConnection = null;
-            }
+            if (peerConnection) { peerConnection.close(); peerConnection = null; }
+            const pc = new RTCPeerConnection({ 
+                iceServers: ICE_SERVERS,
+                iceCandidatePoolSize: 10,
+                bundlePolicy: 'max-bundle',
+                rtcpMuxPolicy: 'require'
+            });
 
-            const pc = new RTCPeerConnection({ iceServers: ICE_SERVERS });
-            
             pc.ontrack = (event) => {
                 const remoteVid = document.getElementById('remoteVideo');
-                // Always set srcObject to ensure fresh streams work
-                remoteVid.srcObject = event.streams[0];
-                
+                if (event.streams && event.streams[0]) {
+                    remoteVid.srcObject = event.streams[0];
+                } else {
+                    if (!remoteVid.srcObject) remoteVid.srcObject = new MediaStream();
+                    remoteVid.srcObject.addTrack(event.track);
+                }
                 if (event.track.kind === 'video') {
                     document.getElementById('remoteVideoWrap').style.display = 'block';
                     document.getElementById('callInfoOverlay').style.display = 'none';
                 }
-                
-                // Ensure playback starts
-                remoteVid.play().catch(() => {});
-            };
-            
-            pc.onicecandidate = (event) => {
-                if (event.candidate && socket) {
-                    socket.emit('ice_candidate', { targetUserId: currentCallTargetId, candidate: event.candidate });
-                }
-            };
-            
-            pc.oniceconnectionstatechange = () => {
-                const state = pc.iceConnectionState;
-                if (state === 'connected' || state === 'completed') {
-                    document.getElementById('callStatus').textContent = 'Подключено';
-                    document.getElementById('callStatus').style.color = '#10b981';
-                } else if (state === 'disconnected') {
-                    document.getElementById('callStatus').textContent = 'Переподключение...';
-                    document.getElementById('callStatus').style.color = '#f59e0b';
-                } else if (state === 'failed') {
-                    document.getElementById('callStatus').textContent = 'Соединение потеряно';
-                    document.getElementById('callStatus').style.color = '#ef4444';
-                    // Try to restart ICE
-                    if (pc.restartIce) pc.restartIce();
+                const tryPlay = () => { remoteVid.play().catch(() => {}); };
+                tryPlay();
+                setTimeout(tryPlay, 200);
+                setTimeout(tryPlay, 1000);
+                setTimeout(tryPlay, 3000);
+                if (event.streams && event.streams[0]) {
+                    event.streams[0].onaddtrack = tryPlay;
                 }
             };
 
-            // Disable automatic onnegotiationneeded — we handle renegotiation manually
-            pc.onnegotiationneeded = () => {
-                // Do nothing — renegotiation is triggered manually in toggleVideo
+            pc.onicecandidate = (event) => {
+                if (event.candidate && currentCallTargetId) {
+                    sendSignal(currentCallTargetId, 'ice_candidate', { candidate: event.candidate });
+                }
             };
-            
+
+            // Log ICE gathering state for debugging
+            pc.onicegatheringstatechange = () => {
+                console.log('ICE gathering state:', pc.iceGatheringState);
+            };
+
+            pc.oniceconnectionstatechange = () => {
+                const state = pc.iceConnectionState;
+                console.log('ICE connection state:', state);
+                if (state === 'connected' || state === 'completed') {
+                    document.getElementById('callStatus').textContent = 'Подключено';
+                    document.getElementById('callStatus').style.color = '#10b981';
+                    iceRestartAttempts = 0;
+                    const remoteVid = document.getElementById('remoteVideo');
+                    if (remoteVid.srcObject) remoteVid.play().catch(() => {});
+                } else if (state === 'disconnected') {
+                    document.getElementById('callStatus').textContent = 'Переподключение...';
+                    document.getElementById('callStatus').style.color = '#f59e0b';
+                    // Auto-retry after short delay
+                    setTimeout(() => {
+                        if (pc.iceConnectionState === 'disconnected' && iceRestartAttempts < MAX_ICE_RESTART_ATTEMPTS) {
+                            iceRestartAttempts++;
+                            console.log('ICE restart attempt', iceRestartAttempts);
+                            if (pc.restartIce) pc.restartIce();
+                        }
+                    }, 3000);
+                } else if (state === 'failed') {
+                    if (iceRestartAttempts < MAX_ICE_RESTART_ATTEMPTS) {
+                        iceRestartAttempts++;
+                        document.getElementById('callStatus').textContent = `Переподключение (${iceRestartAttempts}/${MAX_ICE_RESTART_ATTEMPTS})...`;
+                        document.getElementById('callStatus').style.color = '#f59e0b';
+                        console.log('ICE failed, restart attempt', iceRestartAttempts);
+                        if (pc.restartIce) {
+                            pc.restartIce();
+                            // Create new offer with ICE restart
+                            pc.createOffer({ iceRestart: true }).then(offer => {
+                                return pc.setLocalDescription(offer);
+                            }).then(() => {
+                                if (currentCallTargetId) {
+                                    sendSignal(currentCallTargetId, 'renegotiate_offer', {
+                                        callerId: getUser()?.id,
+                                        callerName: getUser()?.name,
+                                        offer: pc.localDescription,
+                                        callType: currentCallType
+                                    });
+                                }
+                            }).catch(e => console.error('ICE restart offer error:', e));
+                        }
+                    } else {
+                        document.getElementById('callStatus').textContent = 'Не удалось подключиться. Возможно нужен TURN сервер.';
+                        document.getElementById('callStatus').style.color = '#ef4444';
+                    }
+                }
+            };
+
+            pc.onconnectionstatechange = () => {
+                console.log('Connection state:', pc.connectionState);
+            };
+
+            pc.onnegotiationneeded = () => {};
             return pc;
         }
 
@@ -897,15 +907,16 @@
 
         async function startCall(type) {
             if (!activeConvId) return;
-            
-            // If already in a call, and clicking video button — upgrade to video instead
             if (isInCall && peerConnection) {
-                if (type === 'video' && currentCallType === 'audio') {
-                    await toggleVideo();
-                }
+                if (type === 'video' && currentCallType === 'audio') await toggleVideo();
                 return;
             }
-            
+            // Fetch TURN servers before starting call
+            await fetchTurnServers();
+            // Reset ICE candidate state
+            pendingIceCandidates = [];
+            remoteDescriptionSet = false;
+            iceRestartAttempts = 0;
             currentCallType = type;
             isInCall = true;
             const conv = conversations.find(c => c.id === activeConvId);
@@ -917,6 +928,7 @@
             const avatarUrl = targetUser.avatar || `https://api.dicebear.com/7.x/avataaars/svg?seed=${targetUser.username}`;
             showCallUI(targetUser.name, avatarUrl, type);
             try {
+                // CRITICAL: getUserMedia must be called directly in the click handler
                 const constraints = { audio: true, video: type === 'video' };
                 localStream = await navigator.mediaDevices.getUserMedia(constraints);
                 if (type === 'video') {
@@ -927,18 +939,18 @@
                 }
                 peerConnection = createPeerConnection();
                 localStream.getTracks().forEach(track => peerConnection.addTrack(track, localStream));
-                
                 const offer = await peerConnection.createOffer();
                 await peerConnection.setLocalDescription(offer);
-                if (socket) {
-                    socket.emit('call_user', { targetUserId: currentCallTargetId, offer: peerConnection.localDescription, callerName: me.name, callType: type });
-                } else {
-                    document.getElementById('callStatus').textContent = 'Socket.io не подключён';
-                    document.getElementById('callStatus').style.color = '#ef4444';
-                }
+                sendSignal(currentCallTargetId, 'incoming_call', {
+                    callerId: me.id,
+                    callerName: me.name,
+                    callType: type,
+                    offer: peerConnection.localDescription
+                });
             } catch(e) {
                 document.getElementById('callStatus').textContent = 'Ошибка: ' + e.message;
                 document.getElementById('callStatus').style.color = '#ef4444';
+                console.error('startCall error:', e);
             }
         }
 
@@ -947,13 +959,20 @@
             stopRingtone();
             document.getElementById('incomingCallBanner').style.display = 'none';
             const data = incomingCallData;
+            incomingCallData = null;
+            // Fetch TURN servers before accepting
+            await fetchTurnServers();
+            // Reset ICE candidate state
+            pendingIceCandidates = [];
+            remoteDescriptionSet = false;
+            iceRestartAttempts = 0;
             currentCallTargetId = data.callerId;
             currentCallType = data.callType;
             isInCall = true;
             const avatarUrl = `https://api.dicebear.com/7.x/avataaars/svg?seed=${data.callerName}`;
             showCallUI(data.callerName, avatarUrl, data.callType);
-            document.getElementById('callStatus').textContent = 'Подключение...';
             try {
+                // CRITICAL: getUserMedia called directly from user click (acceptIncomingCall is onclick handler)
                 const constraints = { audio: true, video: data.callType === 'video' };
                 localStream = await navigator.mediaDevices.getUserMedia(constraints);
                 if (data.callType === 'video') {
@@ -964,49 +983,56 @@
                 }
                 peerConnection = createPeerConnection();
                 localStream.getTracks().forEach(track => peerConnection.addTrack(track, localStream));
-                
                 await peerConnection.setRemoteDescription(new RTCSessionDescription(data.offer));
+                remoteDescriptionSet = true;
+                await flushIceCandidates();
                 const answer = await peerConnection.createAnswer();
                 await peerConnection.setLocalDescription(answer);
-                socket.emit('call_answer', { targetUserId: data.callerId, answer: peerConnection.localDescription });
-                document.getElementById('callStatus').textContent = 'Подключено';
-                document.getElementById('callStatus').style.color = '#10b981';
+                sendSignal(data.callerId, 'call_answered', { answer: peerConnection.localDescription });
                 startCallTimer();
+                // Force play remote video after connection setup
+                const remoteVid = document.getElementById('remoteVideo');
+                if (remoteVid.srcObject) remoteVid.play().catch(() => {});
             } catch(e) {
                 document.getElementById('callStatus').textContent = 'Ошибка: ' + e.message;
                 document.getElementById('callStatus').style.color = '#ef4444';
+                console.error('acceptIncomingCall error:', e);
             }
-            incomingCallData = null;
         }
 
         function rejectIncomingCall() {
             stopRingtone();
             document.getElementById('incomingCallBanner').style.display = 'none';
-            if (incomingCallData && socket) socket.emit('end_call', { targetUserId: incomingCallData.callerId });
+            if (incomingCallData) {
+                sendSignal(incomingCallData.callerId, 'call_ended', { fromUserId: getUser()?.id });
+            }
             incomingCallData = null;
         }
 
-        function endCall(remote = false) {
-            stopRingtone();
+        function endCall(remote) {
             isInCall = false;
-            if (peerConnection) { peerConnection.close(); peerConnection = null; }
+            remoteDescriptionSet = false;
+            pendingIceCandidates = [];
+            if (callTimerInterval) { clearInterval(callTimerInterval); callTimerInterval = null; }
+            stopRingtone();
             if (localStream) { localStream.getTracks().forEach(t => t.stop()); localStream = null; }
             if (screenStream) { screenStream.getTracks().forEach(t => t.stop()); screenStream = null; }
-            if (callTimerInterval) { clearInterval(callTimerInterval); callTimerInterval = null; }
+            if (peerConnection) { peerConnection.close(); peerConnection = null; }
             document.getElementById('callFullscreen').classList.remove('active');
-            document.getElementById('remoteVideoWrap').style.display = 'none';
             document.getElementById('localVideoPip').style.display = 'none';
+            document.getElementById('remoteVideoWrap').style.display = 'none';
             document.getElementById('screenShareOverlay').style.display = 'none';
             document.getElementById('localVideo').srcObject = null;
             document.getElementById('remoteVideo').srcObject = null;
             document.getElementById('screenVideo').srcObject = null;
             document.getElementById('incomingCallBanner').style.display = 'none';
-            // Reset button states
             document.getElementById('muteBtnCall').classList.remove('active');
             document.getElementById('muteBtnCall').style.background = '';
             document.getElementById('videoBtnCall').classList.remove('active');
             document.getElementById('screenShareBtn').classList.remove('active');
-            if (!remote && currentCallTargetId && socket) socket.emit('end_call', { targetUserId: currentCallTargetId });
+            if (!remote && currentCallTargetId) {
+                sendSignal(currentCallTargetId, 'call_ended', { fromUserId: getUser()?.id });
+            }
             currentCallTargetId = null; callSeconds = 0; isMuted = false; isVideoOn = false; isScreenSharing = false;
         }
 
@@ -1029,25 +1055,16 @@
 
         async function toggleVideo() {
             if (!peerConnection || !isInCall) return;
-
             const existingVideoTracks = localStream ? localStream.getVideoTracks() : [];
-
             if (existingVideoTracks.length > 0 && isVideoOn) {
-                // Turn off existing video
                 isVideoOn = false;
                 existingVideoTracks.forEach(t => t.enabled = false);
                 document.getElementById('videoBtnCall').classList.remove('active');
                 document.getElementById('localVideoPip').style.display = 'none';
-                // Show avatar overlay if no remote video
-                const remoteWrap = document.getElementById('remoteVideoWrap');
-                if (remoteWrap.style.display === 'none') {
-                    document.getElementById('callInfoOverlay').style.display = '';
-                }
+                if (document.getElementById('remoteVideoWrap').style.display === 'none') document.getElementById('callInfoOverlay').style.display = '';
                 return;
             }
-
             if (existingVideoTracks.length > 0 && !isVideoOn) {
-                // Re-enable existing video track
                 isVideoOn = true;
                 existingVideoTracks.forEach(t => t.enabled = true);
                 document.getElementById('videoBtnCall').classList.add('active');
@@ -1055,115 +1072,61 @@
                 document.getElementById('localVideoPip').style.display = 'block';
                 return;
             }
-
-            // No video track yet — add one (upgrading audio→video)
             try {
                 const videoStream = await navigator.mediaDevices.getUserMedia({ video: true });
                 const videoTrack = videoStream.getVideoTracks()[0];
-
-                // Add track to local stream
-                if (localStream) {
-                    localStream.addTrack(videoTrack);
-                } else {
-                    localStream = videoStream;
-                }
-
-                // Add track to peer connection using addTrack
-                const sender = peerConnection.addTrack(videoTrack, localStream);
-
-                // Update UI
+                if (localStream) localStream.addTrack(videoTrack); else localStream = videoStream;
+                peerConnection.addTrack(videoTrack, localStream);
                 document.getElementById('localVideo').srcObject = localStream;
                 document.getElementById('localVideoPip').style.display = 'block';
-                isVideoOn = true;
-                currentCallType = 'video';
+                isVideoOn = true; currentCallType = 'video';
                 document.getElementById('videoBtnCall').classList.add('active');
-
-                // Manually trigger renegotiation
                 const offer = await peerConnection.createOffer();
                 await peerConnection.setLocalDescription(offer);
-                if (socket && currentCallTargetId) {
-                    socket.emit('call_user', {
-                        targetUserId: currentCallTargetId,
-                        offer: peerConnection.localDescription,
-                        callerName: getUser()?.name,
-                        callType: 'video',
-                        renegotiate: true
-                    });
-                }
-            } catch(e) {
-                console.error('Ошибка камеры:', e);
-            }
+                sendSignal(currentCallTargetId, 'renegotiate_offer', {
+                    callerId: getUser()?.id, callerName: getUser()?.name,
+                    offer: peerConnection.localDescription, callType: 'video'
+                });
+            } catch(e) { console.error('Ошибка камеры:', e); }
         }
 
         async function toggleScreenShare() {
             const container = document.getElementById('screenShareOverlay');
             const screenVid = document.getElementById('screenVideo');
             const btn = document.getElementById('screenShareBtn');
-            
             if (isScreenSharing) {
-                // Stop screen sharing
                 if (screenStream) { screenStream.getTracks().forEach(t => t.stop()); screenStream = null; }
-                container.style.display = 'none';
-                screenVid.srcObject = null;
-                btn.classList.remove('active');
-                isScreenSharing = false;
-                
-                // Replace screen track back to camera
+                container.style.display = 'none'; screenVid.srcObject = null; btn.classList.remove('active'); isScreenSharing = false;
                 if (peerConnection && localStream) {
                     const senders = peerConnection.getSenders();
                     const videoSender = senders.find(s => s.track && s.track.kind === 'video');
                     const cameraTrack = localStream.getVideoTracks()[0];
-                    if (videoSender && cameraTrack) {
-                        await videoSender.replaceTrack(cameraTrack);
-                    }
+                    if (videoSender && cameraTrack) await videoSender.replaceTrack(cameraTrack);
                 }
-                if (socket && currentCallTargetId) {
-                    socket.emit('screen_share_stopped', { targetUserId: currentCallTargetId });
-                }
+                if (currentCallTargetId) sendSignal(currentCallTargetId, 'screen_share_stopped', {});
             } else {
                 try {
                     screenStream = await navigator.mediaDevices.getDisplayMedia({ video: true, audio: true });
-                    
-                    screenVid.srcObject = screenStream;
-                    container.style.display = 'block';
-                    btn.classList.add('active');
-                    isScreenSharing = true;
-                    
-                    // Replace video track with screen share using replaceTrack (no renegotiation needed)
+                    screenVid.srcObject = screenStream; container.style.display = 'block'; btn.classList.add('active'); isScreenSharing = true;
                     if (peerConnection) {
                         const senders = peerConnection.getSenders();
                         const videoSender = senders.find(s => s.track && s.track.kind === 'video');
                         const screenTrack = screenStream.getVideoTracks()[0];
-                        
                         if (videoSender && screenTrack) {
                             await videoSender.replaceTrack(screenTrack);
                         } else if (screenTrack) {
                             peerConnection.addTrack(screenTrack, screenStream);
-                            // Manual renegotiation needed since we added a new track
                             const offer = await peerConnection.createOffer();
                             await peerConnection.setLocalDescription(offer);
-                            if (socket && currentCallTargetId) {
-                                socket.emit('call_user', {
-                                    targetUserId: currentCallTargetId,
-                                    offer: peerConnection.localDescription,
-                                    callerName: getUser()?.name,
-                                    callType: currentCallType,
-                                    renegotiate: true
-                                });
-                            }
+                            sendSignal(currentCallTargetId, 'renegotiate_offer', {
+                                callerId: getUser()?.id, callerName: getUser()?.name,
+                                offer: peerConnection.localDescription, callType: currentCallType
+                            });
                         }
-                        
-                        screenTrack.onended = () => {
-                            toggleScreenShare();
-                        };
+                        screenTrack.onended = () => { toggleScreenShare(); };
                     }
-                    
-                    if (socket && currentCallTargetId) {
-                        socket.emit('screen_share_started', { targetUserId: currentCallTargetId });
-                    }
-                } catch(e) { 
-                    console.error('Ошибка демонстрации экрана:', e); 
-                }
+                    if (currentCallTargetId) sendSignal(currentCallTargetId, 'screen_share_started', {});
+                } catch(e) { console.error('Ошибка демонстрации экрана:', e); }
             }
         }
 
@@ -1171,20 +1134,35 @@
 
         document.addEventListener('DOMContentLoaded', () => {
             if (!requireAuth()) return;
-            if ('Notification' in window && Notification.permission === 'default') {
-                Notification.requestPermission();
-            }
+            if ('Notification' in window && Notification.permission === 'default') Notification.requestPermission();
             const params = new URLSearchParams(location.search);
             const startChatUserId = params.get('startChat');
+            const answerCall = params.get('answerCall');
             if (startChatUserId) { pendingStartChat = startChatUserId; history.replaceState({}, '', 'message.html'); }
-            initSocket();
-            setTimeout(() => {
-                if (!socketReady) {
-                    loadConversations().then(() => {
-                        if (pendingStartChat) { handleStartChat(pendingStartChat); pendingStartChat = null; }
-                    });
+
+            // Handle pending call from global notification (common.js redirect)
+            // Show the incoming call banner so user clicks "Accept" (preserves gesture context for getUserMedia)
+            if (answerCall === '1') {
+                const pendingCall = localStorage.getItem('siaodqq_pending_call');
+                if (pendingCall) {
+                    try {
+                        const callData = JSON.parse(pendingCall);
+                        localStorage.removeItem('siaodqq_pending_call');
+                        incomingCallData = callData;
+                        const banner = document.getElementById('incomingCallBanner');
+                        document.getElementById('bannerCallerName').textContent = callData.callerName || 'Неизвестный';
+                        document.getElementById('bannerCallType').textContent = callData.callType === 'video' ? '📹 Входящий видеозвонок' : '🎙 Входящий аудиозвонок';
+                        document.getElementById('bannerCallerAvatar').src = `https://api.dicebear.com/7.x/avataaars/svg?seed=${callData.callerName}`;
+                        banner.style.display = 'flex';
+                        ringtoneAudio = createRingtone();
+                    } catch(e) {}
                 }
-            }, 3000);
+            }
+
+            initCallSignaling();
+            loadConversations().then(() => {
+                if (pendingStartChat) { handleStartChat(pendingStartChat); pendingStartChat = null; }
+            });
         });
     </script>
 </body>
