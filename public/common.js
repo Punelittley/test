@@ -194,17 +194,36 @@ function toggleMobileMenu() {
 }
 
 // ========== 4. ПРОВЕРКА ТОКЕНА (Supabase) ==========
+let _authChecked = false;
+let _authPromise = null;
+
 async function checkAuth() {
     const token = getToken();
-    if (!token) return;
+    if (!token) {
+        _authChecked = true;
+        return false;
+    }
     try {
         const data = await API.getMe(token);
         localStorage.setItem('siaodqq_user', JSON.stringify(data.user));
         populateHeader();
+        _authChecked = true;
+        return true;
     } catch(e) {
         clearAuth();
-        if (currentPage !== 'auth.html' && currentPage !== 'index.html' && currentPage !== 'admin.html') location.href = 'auth.html';
+        _authChecked = true;
+        if (currentPage !== 'auth.html' && currentPage !== 'index.html' && currentPage !== 'admin.html') {
+            location.href = 'auth.html';
+        }
+        return false;
     }
+}
+
+// Wait for auth to complete before page logic
+function waitForAuth() {
+    if (_authChecked) return Promise.resolve(isLoggedIn());
+    if (!_authPromise) _authPromise = checkAuth();
+    return _authPromise;
 }
 
 // ========== 5. УВЕДОМЛЕНИЯ О ЗВОНКАХ НА ВСЕХ СТРАНИЦАХ ==========
@@ -324,13 +343,17 @@ function initGlobalCallListener() {
 }
 
 // ========== 6. ИНИЦИАЛИЗАЦИЯ ==========
-function initCommon() {
+async function initCommon() {
     applyTheme(getTheme());
     populateHeader();
     renderDock();
     renderMobileMenu();
     renderMobileBottomNav();
-    checkAuth();
+    
+    // Wait for auth check to complete before other logic
+    _authPromise = checkAuth();
+    await _authPromise;
+    
     initGlobalCallListener();
 }
 
