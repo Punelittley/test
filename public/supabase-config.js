@@ -1,15 +1,15 @@
 // ========== SIAODQQ — Supabase Configuration & API Layer ==========
-const SUPABASE_URL = 'https://sslcgbyhkmmonhbllirk.supabase.co';
-const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InNzbGNnYnloa21tb25oYmxsaXJrIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzI4OTg2NTksImV4cCI6MjA4ODQ3NDY1OX0.Z2r3HCyW8EtE_GHa6u6dDOVM37WMytTnfK_3FB44Jsk';
+var SUPABASE_URL = 'https://sslcgbyhkmmonhbllirk.supabase.co';
+var SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InNzbGNnYnloa21tb25oYmxsaXJrIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzI4OTg2NTksImV4cCI6MjA4ODQ3NDY1OX0.Z2r3HCyW8EtE_GHa6u6dDOVM37WMytTnfK_3FB44Jsk';
 
-// ===== Metered TURN Server Config (free 500MB/mo at https://www.metered.ca/stun-turn) =====
-// 1. Зарегистрируйся бесплатно на https://www.metered.ca/stun-turn
-// 2. Создай приложение, скопируй API Key
-// 3. Вставь сюда:
-const METERED_API_KEY = 'f6805241512a1810e1917bff2fd8d8a27db2';
-const METERED_DOMAIN = 'siaodqq-calls.metered.live';
+// ===== Metered TURN Server Config =====
+var METERED_API_KEY = 'f6805241512a1810e1917bff2fd8d8a27db2';
+var METERED_DOMAIN = 'siaodqq-calls.metered.live';
 
-const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+if (typeof supabase === 'undefined' || !supabase.__siaodqq) {
+    var supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+    supabase.__siaodqq = true;
+}
 
 // ===== Crypto helpers =====
 async function hashPassword(pw) {
@@ -33,7 +33,7 @@ async function getUserByToken(token) {
 }
 
 // ========== API OBJECT ==========
-const API = {
+var API = {
     // ===== AUTH =====
     async register(name, username, email, password) {
         const password_hash = await hashPassword(password);
